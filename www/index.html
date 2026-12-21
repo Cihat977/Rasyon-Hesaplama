@@ -1,1 +1,2152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Zootekni Rasyon Hesaplama Sistemi (v11 - Sol Menülü Modüler Mimari)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #f0fdfa;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --input-bg: #fff7ed;
+      --input-border: #fb923c;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
 
+      --grp-kesif-bg: #fef3c7; --grp-kesif-tx: #92400e;
+      --grp-kaba-bg:  #dcfce7; --grp-kaba-tx:  #166534;
+      --grp-karma-bg: #dbeafe; --grp-karma-tx: #1e40af;
+      --grp-min-bg:   #e0e7ff; --grp-min-tx:   #3730a3;
+      --grp-katki-bg: #f3e8ff; --grp-katki-tx: #6b21a8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 1460px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0 0 4px 0; font-size: 1.4rem; color: var(--primary); }
+    header p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .mod-btn {
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .mod-btn:hover:not(.disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .mod-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mod-btn.disabled { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
+    .module-panel { display: none; }
+    .module-panel.active { display: block; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.action {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    button.action.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.action.primary:hover { background: var(--primary-hover); }
+    button.action.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.action.accent:hover { background: var(--accent-hover); }
+    button.action.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    button.action.danger:hover { background: #fee2e2; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.08rem;
+      color: #1e293b;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 8px;
+      color: var(--text);
+    }
+    .grid-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .solver-box {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .solver-box h3 { margin: 0 0 8px 0; font-size: 1rem; color: #1e3a8a; }
+    .solver-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .solver-log {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+    }
+    .solver-log.show { display: block; }
+    .solver-log ol { margin: 6px 0 0 0; padding-left: 18px; }
+    .solver-log li { margin-bottom: 4px; }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .filter-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 5px 7px; text-align: right; white-space: nowrap; }
+    th { background: #f1f5f9; color: #1e293b; font-weight: 700; text-align: center; }
+    td.left, th.left { text-align: left; }
+    td.center { text-align: center; }
+    td input.feed-qty {
+      width: 72px;
+      padding: 4px 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: right;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 6px;
+    }
+    tr.total-row td { background: #f8fafc; font-weight: 700; border-top: 2px solid #94a3b8; }
+    tr.need-row td { background: #eff6ff; font-weight: 700; }
+    tr.diff-row td { font-weight: 700; }
+    tr.group-header td {
+      background: #e2e8f0;
+      font-weight: 800;
+      text-align: left;
+      color: #1e293b;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); }
+    .grp-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; }
+    .grp-kesif { background: var(--grp-kesif-bg); color: var(--grp-kesif-tx); }
+    .grp-kaba  { background: var(--grp-kaba-bg);  color: var(--grp-kaba-tx); }
+    .grp-karma { background: var(--grp-karma-bg); color: var(--grp-karma-tx); }
+    .grp-min   { background: var(--grp-min-bg);   color: var(--grp-min-tx); }
+    .grp-katki { background: var(--grp-katki-bg); color: var(--grp-katki-tx); }
+    .note { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    .ratio-bar {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi-card .k-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .kpi-card .k-val { font-size: 1.08rem; font-weight: 800; color: var(--text); margin: 2px 0; }
+    .kpi-card .k-sub { font-size: 0.73rem; color: var(--muted); }
+  
+    /* === SOL MENÜ (SIDEBAR) MİMARİSİ === */
+    body { padding: 0; }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+    .sidebar {
+      width: 270px;
+      min-width: 270px;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid #1e293b;
+    }
+    .sb-brand {
+      padding: 4px 8px 16px 8px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 14px;
+    }
+    .sb-brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: #5eead4;
+      letter-spacing: -0.01em;
+    }
+    .sb-brand p {
+      margin: 4px 0 0 0;
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+    .sb-cat {
+      margin-bottom: 14px;
+    }
+    .sb-cat-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      font-weight: 800;
+      padding: 4px 10px;
+      margin-bottom: 4px;
+    }
+    .sb-btn {
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+      transition: all 0.15s;
+    }
+    .sb-btn:hover {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .sb-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: #14b8a6;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.35);
+    }
+    .sb-badge {
+      margin-left: auto;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .sb-btn.active .sb-badge {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 20px 40px 20px;
+    }
+    header {
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 1.25rem; }
+    .placeholder-card {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 36px 24px;
+      text-align: center;
+      color: #475569;
+    }
+    .placeholder-card h3 { margin: 0 0 8px 0; color: #0f172a; }
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        position: static;
+      }
+      .main-content { padding: 12px; }
+    }
+
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Rasyon Modül Menüsü">
+    <div class="sb-brand">
+      <h1>🐄 Rasyon Hesaplama</h1>
+      <p>Zootekni Modüler Sistem • v11</p>
+    </div>
+
+    <div class="sb-cat">
+      <div class="sb-cat-title">1. Süt Sığırı</div>
+      <button class="sb-btn mod-btn active" onclick="openModule('m1', this)">
+        <span>🥛 Laktasyon (Klasik NB)</span>
+        <span class="sb-badge">M1</span>
+      </button>
+      <button class="sb-btn mod-btn" onclick="openModule('m2', this)">
+        <span>📊 Laktasyon (NRC 2001)</span>
+        <span class="sb-badge">M2</span>
+      </button>
+      <button class="sb-btn mod-btn" onclick="openModule('m5', this)">
+        <span>🌙 Kuru Dönem İneği</span>
+        <span class="sb-badge">M5</span>
+      </button>
+    </div>
+
+    <div class="sb-cat">
+      <div class="sb-cat-title">2. Düve &amp; Buzağı</div>
+      <button class="sb-btn mod-btn" onclick="openModule('m4', this)">
+        <span>🌱 Düve (Büyütme / Gebe)</span>
+        <span class="sb-badge">M4</span>
+      </button>
+    </div>
+
+    <div class="sb-cat">
+      <div class="sb-cat-title">3. Besi Sığırı</div>
+      <button class="sb-btn mod-btn" onclick="openModule('m3', this)">
+        <span>🥩 Besi Sığırı (NRC 1996)</span>
+        <span class="sb-badge">M3</span>
+      </button>
+    </div>
+
+    <div class="sb-cat">
+      <div class="sb-cat-title">4. Kuzu &amp; Koyun</div>
+      <button class="sb-btn mod-btn" onclick="openModule('m7', this)">
+        <span>🐑 Kuzu Besi / Koyun</span>
+        <span class="sb-badge">M7</span>
+      </button>
+    </div>
+
+    <div class="sb-cat">
+      <div class="sb-cat-title">5. Keçi</div>
+      <button class="sb-btn mod-btn" onclick="openModule('m6', this)">
+        <span>🐐 Süt Keçisi (NRC 2007)</span>
+        <span class="sb-badge">M6</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+<div class="container">
+  <header>
+    <div>
+      <h1>Zootekni Rasyon Hesaplama Sistemi</h1>
+      <p>Modüler Sürüm — v11 | Sol Menülü Hayvan Türü &amp; Dönem Seçimi + Tüm Modüllerde Otomatik Dengeleyici</p>
+    </div>
+  </header>
+
+  <!-- ==================== MODÜL 1: SÜT SIĞIRI RASYONU (KLASİK NB) ==================== -->
+  <section id="mod-m1" class="module-panel active">
+    <div class="card">
+      <h2>
+        <span>M1: Süt Sığırı Rasyonu — Hayvan ve Katsayı Girişleri</span>
+        <span class="btn-group">
+          <button class="action primary" onclick="m1_loadExample()">Örnek Değerleri Yükle</button>
+          <button class="action danger" onclick="m1_clearFeeds()">Yem Miktarlarını Temizle</button>
+        </span>
+      </h2>
+      <div class="grid-inputs">
+        <div class="field">
+          <label for="m1_ca">Canlı Ağırlık (CA, kg)</label>
+          <input type="number" id="m1_ca" value="452" step="1" min="0" oninput="m1_calculate()">
+        </div>
+        <div class="field">
+          <label for="m1_sv">Günlük Süt Verimi (SV, L)</label>
+          <input type="number" id="m1_sv" value="25" step="0.5" min="0" oninput="m1_calculate()">
+        </div>
+        <div class="field">
+          <label for="m1_sy">Süt Yağı (SY, %)</label>
+          <select id="m1_sy" onchange="m1_calculate()">
+            <option value="3">3.0 %</option>
+            <option value="3.5">3.5 %</option>
+            <option value="4" selected>4.0 %</option>
+            <option value="4.5">4.5 %</option>
+            <option value="5">5.0 %</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m1_k_ca">YP Ca Katsayısı (g/100 kg)</label>
+          <input type="number" id="m1_k_ca" value="6" step="0.1" oninput="m1_calculate()">
+        </div>
+        <div class="field">
+          <label for="m1_k_p">YP P Katsayısı (g/100 kg)</label>
+          <input type="number" id="m1_k_p" value="4.5" step="0.1" oninput="m1_calculate()">
+        </div>
+        <div class="field">
+          <label for="m1_k_nacl">YP NaCl Katsayısı (g/100 kg)</label>
+          <input type="number" id="m1_k_nacl" value="5" step="0.1" oninput="m1_calculate()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>M1: İhtiyaç Özeti (Yaşama Payı + Verim Payı)</h2>
+      <div class="grid-summary">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Parametre</th>
+                <th>Yaşama Payı</th>
+                <th>Verim Payı</th>
+                <th>Toplam İhtiyaç</th>
+              </tr>
+            </thead>
+            <tbody id="m1_summary_tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Kuru Madde (KM) Sınırı</th>
+                <th>Değer (kg)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left">KM Sınırı %2,0 (CA×0,02 + SV×0,1)</td>
+                <td id="m1_km2">-</td>
+              </tr>
+              <tr>
+                <td class="left">KM Sınırı %2,5 (CA×0,025 + SV×0,1)</td>
+                <td id="m1_km25">-</td>
+              </tr>
+              <tr class="total-row">
+                <td class="left">KM Sınırı Ortalama</td>
+                <td id="m1_km_ort">-</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ratio-bar" id="m1_ratio_bar">
+            <span><strong>Kaba / Kesif (KM bazında):</strong> %0 / %0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>M1: Yemler ve Modern Rasyon Dengeleme Çizelgesi</h2>
+      <div class="solver-box">
+        <h3>⚡ Otomatik Deneme-Yanılma (İteratif) Rasyon Oluşturucu</h3>
+        <div class="solver-controls">
+          <div class="field">
+            <label for="m1_kaba_pct">Hedef Kaba Yem Oranı (KM %)</label>
+            <input type="number" id="m1_kaba_pct" value="40" min="35" max="45" step="1">
+          </div>
+          <div class="field">
+            <label for="m1_silaj_feed">Ana Kaba Yem (Sulu/Silaj)</label>
+            <select id="m1_silaj_feed"></select>
+          </div>
+          <div class="field">
+            <label for="m1_kuru_feed">İkinci Kaba Yem (Kuru Ot/Saman)</label>
+            <select id="m1_kuru_feed"></select>
+          </div>
+          <div class="field">
+            <label for="m1_enerji_feed">Ana Enerji Kesif Yemi</label>
+            <select id="m1_enerji_feed"></select>
+          </div>
+          <div class="field">
+            <label for="m1_prot_feed">Ana Protein Kesif Yemi</label>
+            <select id="m1_prot_feed"></select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="action accent" onclick="m1_autoBalance()">⚡ Deneme-Yanılma ile Rasyonu Otomatik Oluştur</button>
+          <button class="action" onclick="document.getElementById('m1_solver_log').classList.toggle('show')">Adım Günlüğünü Göster / Gizle</button>
+        </div>
+        <div class="solver-log" id="m1_solver_log"></div>
+      </div>
+
+      <div class="filter-bar">
+        <span style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-right:4px;">Grup Filtresi:</span>
+        <button class="filter-btn m1-fbtn active" onclick="m1_setFilter('all', this)">Tümü</button>
+        <button class="filter-btn m1-fbtn" onclick="m1_setFilter('kaba', this)">Kaba Yemler</button>
+        <button class="filter-btn m1-fbtn" onclick="m1_setFilter('kesif', this)">Kesif Yemler</button>
+        <button class="filter-btn m1-fbtn" onclick="m1_setFilter('mineral', this)">Mineraller</button>
+        <button class="filter-btn m1-fbtn" onclick="m1_setFilter('katki', this)">Vitamin / Katkı</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center" rowspan="2">Yem Grubu</th>
+              <th class="left" rowspan="2">Yem Adı</th>
+              <th rowspan="2">Miktar (kg)</th>
+              <th colspan="2">Kuru Madde (KM)</th>
+              <th colspan="2">Ham Protein (HP)</th>
+              <th colspan="2">Metab. Enerji (ME)</th>
+              <th colspan="2">Net Enerji (NE / ND)</th>
+              <th colspan="2">Kalsiyum (Ca)</th>
+              <th colspan="2">Fosfor (P)</th>
+            </tr>
+            <tr>
+              <th>%</th><th>R (kg)</th>
+              <th>%</th><th>R (kg)</th>
+              <th>kcal/kg*</th><th>R</th>
+              <th>%</th><th>R</th>
+              <th>%</th><th>R (kg)</th>
+              <th>%</th><th>R (kg)</th>
+            </tr>
+          </thead>
+          <tbody id="m1_feeds_tbody"></tbody>
+          <tfoot id="m1_feeds_tfoot"></tfoot>
+        </table>
+      </div>
+      <p class="note"><strong>*</strong> ME ihtiyacı = NB ihtiyacı × 2.356 / 0.62 (≈ 3.80 Mcal ME/kg NB); NE ihtiyacı NB cinsindendir (kg). Dönüşüm katsayısı ders notundaki değerle karşılaştırılmalıdır.</p>
+    </div>
+  </section>
+
+  <!-- ==================== MODÜL 2: İLERİ SÜT SIĞIRI RASYONU (NRC 2001) ==================== -->
+  <section id="mod-m2" class="module-panel">
+    <div class="card">
+      <h2>
+        <span>M2: İleri Süt Sığırı Rasyonu (NRC 2001 — 48 Yem, Fiyatsız)</span>
+        <span class="btn-group">
+          <button class="action primary" onclick="m2_loadExample()">Örnek Değerleri Yükle</button>
+          <button class="action danger" onclick="m2_clearFeeds()">Yem Miktarlarını Temizle</button>
+        </span>
+      </h2>
+      <div class="grid-inputs">
+        <div class="field">
+          <label for="m2_ca">Canlı Ağırlık (CA, kg)</label>
+          <input type="number" id="m2_ca" value="500" step="10" min="0" oninput="m2_calculate()">
+        </div>
+        <div class="field">
+          <label for="m2_cad">Canlı Ağırlık Artışı (CAD, kg/gün)</label>
+          <input type="number" id="m2_cad" value="0" step="0.1" oninput="m2_calculate()">
+        </div>
+        <div class="field">
+          <label for="m2_sv">Süt Verimi (SV, kg/gün)</label>
+          <input type="number" id="m2_sv" value="10" step="0.5" min="0" oninput="m2_calculate()">
+        </div>
+        <div class="field">
+          <label for="m2_sy">Süt Yağı (SY, %)</label>
+          <input type="number" id="m2_sy" value="3.4" step="0.1" min="0" oninput="m2_calculate()">
+        </div>
+        <div class="field">
+          <label for="m2_sp">Süt Proteini (SP, %)</label>
+          <input type="number" id="m2_sp" value="3.26" step="0.05" min="0" oninput="m2_calculate()">
+        </div>
+        <div class="field">
+          <label for="m2_dim">Laktasyondaki Gün (DIM)</label>
+          <input type="number" id="m2_dim" value="100" step="5" min="0" oninput="m2_calculate()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>M2: NRC 2001 Gereksinme Özeti ve Rasyon Kontrol Paneli (MIN / MAX / OK)</h2>
+      <div class="grid-summary">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Besin Maddesi</th>
+                <th>Birim</th>
+                <th>YP</th>
+                <th>VP</th>
+                <th>Toplam İhtiyaç</th>
+                <th>Rasyon</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="m2_need_tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Rasyon Kalite / Sınır Kontrolü</th>
+                <th>Değer</th>
+                <th>Hedef (MIN–MAX)</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="m2_ctrl_tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="kpi-grid" id="m2_kpi_grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>M2: 48 Yemlik Modern Çizelge (As-Fed kg/gün Girişli)</h2>
+      <div class="solver-box">
+        <h3>⚡ Otomatik Deneme-Yanılma (İteratif) Rasyon Oluşturucu (M2 - NRC 2001)</h3>
+        <div class="solver-controls">
+          <div class="field">
+            <label for="m2_kaba_pct">Hedef Kaba Yem Oranı (KM %)</label>
+            <input type="number" id="m2_kaba_pct" value="40" min="35" max="45" step="1">
+          </div>
+          <div class="field">
+            <label for="m2_silaj_feed">Ana Kaba Yem (Sulu/Silaj)</label>
+            <select id="m2_silaj_feed"></select>
+          </div>
+          <div class="field">
+            <label for="m2_kuru_feed">İkinci Kaba Yem (Kuru Ot/Saman)</label>
+            <select id="m2_kuru_feed"></select>
+          </div>
+          <div class="field">
+            <label for="m2_enerji_feed">Ana Enerji Kesif Yemi</label>
+            <select id="m2_enerji_feed"></select>
+          </div>
+          <div class="field">
+            <label for="m2_prot_feed">Ana Protein Kesif Yemi</label>
+            <select id="m2_prot_feed"></select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="action accent" onclick="m2_autoBalance()">⚡ Deneme-Yanılma ile Rasyonu Otomatik Oluştur</button>
+          <button class="action" onclick="document.getElementById('m2_solver_log').classList.toggle('show')">Adım Günlüğünü Göster / Gizle</button>
+        </div>
+        <div class="solver-log" id="m2_solver_log"></div>
+      </div>
+      <div class="filter-bar">
+        <span style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-right:4px;">Grup Filtresi:</span>
+        <button class="filter-btn m2-fbtn active" onclick="m2_setFilter('all', this)">Tümü (48)</button>
+        <button class="filter-btn m2-fbtn" onclick="m2_setFilter('kaba', this)">Kaba Yemler (21)</button>
+        <button class="filter-btn m2-fbtn" onclick="m2_setFilter('kesif', this)">Kesif Yemler (16)</button>
+        <button class="filter-btn m2-fbtn" onclick="m2_setFilter('karma', this)">Ticari Karma Yemler (8)</button>
+        <button class="filter-btn m2-fbtn" onclick="m2_setFilter('mineral', this)">Mineraller (3)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">Yem Grubu</th>
+              <th class="left">Yem Adı</th>
+              <th>Miktar<br>(kg/gün HK)</th>
+              <th>KM<br>%</th>
+              <th>KM Katkı<br>(kg/gün)</th>
+              <th>ME<br>(Mcal/kg)</th>
+              <th>NEl<br>(Mcal/kg)</th>
+              <th>HP<br>%</th>
+              <th>RUP<br>(%HP)</th>
+              <th>ADF<br>%</th>
+              <th>NDF<br>%</th>
+              <th>eNDF<br>%</th>
+              <th>HYAĞ<br>%</th>
+              <th>HKÜL<br>%</th>
+              <th>Ca<br>%</th>
+              <th>P<br>%</th>
+            </tr>
+          </thead>
+          <tbody id="m2_feeds_tbody"></tbody>
+          <tfoot id="m2_feeds_tfoot"></tfoot>
+        </table>
+      </div>
+      <p class="note"><strong>Not:</strong> Besin değerleri fiyatsız olarak tanımlıdır; ME, NEm, NEg ve NEl değerleri TDN'den NRC eşitlikleriyle türetilmiştir (DE = 0.04409×TDN; NEl = 0.0245×TDN − 0.12 Mcal/kg). Besin içerikleri KM bazındadır; girilen miktar <strong>kg/gün HK (Hava Kuru / Yaş Yem)</strong> cinsindendir.</p>
+    </div>
+  </section>
+  <!-- ==================== MODÜL 3-6 (DİNAMİK ŞABLON) ==================== -->
+  <section id="mod-m3" class="module-panel"></section>
+  <section id="mod-m4" class="module-panel"></section>
+  <section id="mod-m5" class="module-panel"></section>
+  <section id="mod-m6" class="module-panel"></section>
+  <section id="mod-m7" class="module-panel">
+    <div class="card">
+      <h2>M7: Kuzu Besi / Koyun Rasyonu (NRC 2007)</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        ME esaslı enerji, ham protein (HP) ve <strong>ürolitiyazis (idrar taşı) korumalı Ca:P</strong> dengeleme modülü.
+      </p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px;">
+        <div class="field">
+          <label for="m7-tip">Hayvan Grubu</label>
+          <select id="m7-tip" onchange="m7Hesapla()">
+            <option value="kuzu_besi">Besi Kuzusu (Hızlı Besi)</option>
+            <option value="koyun_kuru">Kuru Dönem Koyun</option>
+            <option value="koyun_gebe">Gebe Koyun (Son 6 Hafta)</option>
+            <option value="koyun_lakt">Laktasyondaki Koyun</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m7-ca">Canlı Ağırlık (kg)</label>
+          <input type="number" id="m7-ca" value="30" min="10" max="120" step="1" oninput="m7Hesapla()">
+        </div>
+        <div class="field">
+          <label for="m7-cak">Günlük CAK (g/gün)</label>
+          <input type="number" id="m7-cak" value="250" min="0" max="500" step="10" oninput="m7Hesapla()">
+        </div>
+        <div class="field">
+          <label for="m7-sv">Süt Verimi (L/gün)</label>
+          <input type="number" id="m7-sv" value="0" min="0" max="5" step="0.1" oninput="m7Hesapla()">
+        </div>
+        <div class="field">
+          <label for="m7-sy">Süt Yağı (%)</label>
+          <input type="number" id="m7-sy" value="6.0" min="3" max="10" step="0.1" oninput="m7Hesapla()">
+        </div>
+        <div class="field">
+          <label for="m7-kaba-hedef">Hedef Kaba Yem (%)</label>
+          <input type="number" id="m7-kaba-hedef" value="25" min="15" max="85" step="5" oninput="m7Hesapla()">
+        </div>
+        <div class="field">
+          <label for="m7-akt">Mera / Aktivite Katsayısı</label>
+          <select id="m7-akt" onchange="m7Hesapla()">
+            <option value="1.00">Ahır / Kapalı Besi (+%0)</option>
+            <option value="1.10">Düz Mera (+%10)</option>
+            <option value="1.25">Engebeli Mera (+%25)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn" style="background:var(--accent);color:#fff;border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600;" onclick="m7OtomatikDengele()">Otomatik Rasyon Dengele (İteratif)</button>
+        <button class="btn" style="background:#e2e8f0;color:#1e293b;border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600;" onclick="m7Sifirla()">Miktarları Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="m7-kpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0;">
+      <div class="card" style="padding:12px;margin:0;"><div style="font-size:12px;color:var(--muted);">Hedef / Rasyon KMT</div><div id="m7-kpi-kmt" style="font-size:18px;font-weight:700;">0.00 kg</div><div id="m7-fark-kmt" style="font-size:12px;">-</div></div>
+      <div class="card" style="padding:12px;margin:0;"><div style="font-size:12px;color:var(--muted);">ME (Mcal/gün)</div><div id="m7-kpi-me" style="font-size:18px;font-weight:700;">0.00</div><div id="m7-fark-me" style="font-size:12px;">-</div></div>
+      <div class="card" style="padding:12px;margin:0;"><div style="font-size:12px;color:var(--muted);">HP (g/gün)</div><div id="m7-kpi-hp" style="font-size:18px;font-weight:700;">0</div><div id="m7-fark-hp" style="font-size:12px;">-</div></div>
+      <div class="card" style="padding:12px;margin:0;"><div style="font-size:12px;color:var(--muted);">Ca (g/gün)</div><div id="m7-kpi-ca" style="font-size:18px;font-weight:700;">0.0</div><div id="m7-fark-ca" style="font-size:12px;">-</div></div>
+      <div class="card" style="padding:12px;margin:0;"><div style="font-size:12px;color:var(--muted);">P (g/gün)</div><div id="m7-kpi-p" style="font-size:18px;font-weight:700;">0.0</div><div id="m7-fark-p" style="font-size:12px;">-</div></div>
+      <div class="card" style="padding:12px;margin:0;"><div style="font-size:12px;color:var(--muted);">Ca / P Oranı</div><div id="m7-kpi-cap" style="font-size:18px;font-weight:700;">0.00</div><div id="m7-cap-durum" style="font-size:12px;font-weight:600;">-</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;">M7 Yem Çizelgesi (kg/gün HK — As-Fed)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;cursor:pointer;" onclick="m7Filtrele('hepsi')">Tümü</button>
+          <button class="btn" style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;cursor:pointer;" onclick="m7Filtrele('kaba')">Kaba</button>
+          <button class="btn" style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;cursor:pointer;" onclick="m7Filtrele('kesif')">Kesif</button>
+          <button class="btn" style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;cursor:pointer;" onclick="m7Filtrele('mineral')">Mineral</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#f1f5f9;text-align:left;">
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">Grup</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">Yem Adı</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">KM %</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">ME (Mcal/kg KM)</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">HP % (KM)</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">Ca %</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">P %</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">Miktar (kg/gün HK)</th>
+            </tr>
+          </thead>
+          <tbody id="m7-yem-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Adım Günlüğü</h3>
+      <pre id="m7-log" style="white-space:pre-wrap;font-size:12px;margin:0;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;">Henüz otomatik dengeleme çalıştırılmadı.</pre>
+    </div>
+
+    <details class="card" style="margin-top:12px;">
+      <summary style="cursor:pointer;"><strong>Akademik Kaynak &amp; Formül Notları (NRC 2007 — Small Ruminants)</strong></summary>
+      <ul style="font-size:13px;line-height:1.6;margin-top:8px;">
+        <li><strong>ME Yaşama:</strong> <code>0.125 × CA^0.75 × Aktivite</code> (Mcal/gün).</li>
+        <li><strong>ME Büyüme (Kuzu Besi):</strong> <code>(CAK_g / 1000) × 4.6</code> (orta-hızlı büyüme için yaklaşık değer; ırk ve karkas yağlanmasına göre ±%10 değişir).</li>
+        <li><strong>ME Laktasyon:</strong> <code>SV × (0.38 + 0.085 × SY%)</code>.</li>
+        <li><strong>Ürolitiyazis (İdrar Taşı) Güvenliği:</strong> Besi kuzularında <code>Ca / P</code> oranının en az <strong>1.5:1 – 2.5:1</strong> aralığında tutulması zorunludur. P yüksek, Ca düşükse mermer taşı (CaCO₃) ile düzeltilir.</li>
+      </ul>
+    </details>
+  </section>
+
+</div>
+  </main>
+</div>
+
+<script>
+function openModule(id, btnEl) {
+  document.querySelectorAll(".module-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".mod-btn").forEach(b => b.classList.remove("active"));
+  const panel = document.getElementById("mod-" + id);
+  if (panel) panel.classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+}
+
+function fmt(n, d = 2) {
+  return Number.isFinite(n) ? n.toFixed(d) : "0.00";
+}
+
+function badgeForDiff(diff) {
+  if (Math.abs(diff) <= 0.15) return `<span class="badge badge-ok">Dengeli</span>`;
+  if (diff > 0) return `<span class="badge badge-warn">Açık (+${fmt(diff, 2)})</span>`;
+  return `<span class="badge badge-err">Fazla (${fmt(diff, 2)})</span>`;
+}
+
+function badgeMinMax(val, min, max) {
+  if (val >= min && val <= max) return `<span class="badge badge-ok">OK</span>`;
+  if (val < min) return `<span class="badge badge-warn">DÜŞÜK</span>`;
+  return `<span class="badge badge-err">YÜKSEK</span>`;
+}
+
+
+function kontrolKabaKesifOrani(kabaKM, kesifKM) {
+  const toplamKK = kabaKM + kesifKM;
+  if (toplamKK <= 0) {
+    return { durum: 'bos', cls: '', kabaOran: 0, kesifOran: 0, mesaj: 'Yem girişi bekleniyor.' };
+  }
+  const kabaOran = (kabaKM / toplamKK) * 100;
+  const kesifOran = (kesifKM / toplamKK) * 100;
+  if (kabaOran >= 35 && kabaOran <= 45 && kesifOran >= 55 && kesifOran <= 65) {
+    return {
+      durum: 'ideal',
+      cls: 'badge-ok',
+      kabaOran,
+      kesifOran,
+      mesaj: `İdeal Bölge: Kaba %${fmt(kabaOran, 1)} / Kesif %${fmt(kesifOran, 1)}`
+    };
+  }
+  if (kabaOran < 35 || kesifOran > 65) {
+    return {
+      durum: 'uyari',
+      cls: 'badge-err',
+      kabaOran,
+      kesifOran,
+      mesaj: `Sınır Dışı (Uyarı): Kaba %${fmt(kabaOran, 1)} / Kesif %${fmt(kesifOran, 1)} — Kaba < %35 veya Kesif > %65!`
+    };
+  }
+  return {
+    durum: 'orta',
+    cls: 'badge-warn',
+    kabaOran,
+    kesifOran,
+    mesaj: `Ara Bölge (Yüksek Kaba): Kaba %${fmt(kabaOran, 1)} / Kesif %${fmt(kesifOran, 1)} — Hedef: Kaba %35–45 / Kesif %55–65.`
+  };
+}
+
+/* ==================== M1: SÜT SIĞIRI RASYONU (KLASİK NB) ==================== */
+// 1 NB = 2.356 Mcal NE; ME ihtiyacı = NB x 2.356 / k (k = 0.62, NRC 2001 idame verimi). Yem tablosundaki ME/NB oranı (~3.7) ile uyumludur.
+// Ders notundaki NB-ME karşılığı farklıysa yalnızca bu sabit güncellenir.
+const M1_ME_PER_NB = 2.356 / 0.62;
+
+const M1_VP_TABLE = {
+  "3":   { hp: 50, nb: 225, ca: 2.5, p: 2, nacl: 2 },
+  "3.5": { hp: 55, nb: 250, ca: 2.5, p: 2, nacl: 2 },
+  "4":   { hp: 60, nb: 275, ca: 2.5, p: 2, nacl: 2 },
+  "4.5": { hp: 65, nb: 300, ca: 2.5, p: 2, nacl: 2 },
+  "5":   { hp: 70, nb: 325, ca: 2.5, p: 2, nacl: 2 }
+};
+
+const M1_GROUPS = {
+  kaba:    { label: "Kaba Yemler",        cls: "grp-kaba" },
+  kesif:   { label: "Kesif Yemler",       cls: "grp-kesif" },
+  mineral: { label: "Mineral Kaynakları", cls: "grp-min" },
+  katki:   { label: "Vitamin ve Katkı",   cls: "grp-katki" }
+};
+
+const M1_FEEDS = [
+  { group: "kaba", name: "Mısır Silajı",                  qty: 0, km: 29, hp: 2.5,  me: 63,  ne: 12.5, ca: 0.09, p: 0.05 },
+  { group: "kaba", name: "Kuru Yonca Otu (KYO)",          qty: 0, km: 88, hp: 11.8, me: 196, ne: 35,   ca: 1.40, p: 0.20 },
+  { group: "kaba", name: "Taze Yonca (Yeşil)",            qty: 0, km: 24, hp: 4.3,  me: 43,  ne: 11,   ca: 0.35, p: 0.05 },
+  { group: "kaba", name: "Kuru Fiğ-Yulaf Otu",            qty: 0, km: 88, hp: 11.0, me: 168, ne: 30,   ca: 1.20, p: 0.25 },
+  { group: "kaba", name: "Fiğ Samanı",                    qty: 0, km: 88, hp: 4.4,  me: 189, ne: 30,   ca: 1.20, p: 0.25 },
+  { group: "kaba", name: "Buğday Samanı",                 qty: 0, km: 88, hp: 1.0,  me: 136, ne: 11,   ca: 0.16, p: 0.05 },
+  { group: "kaba", name: "Taze Şeker Pancarı Posası",     qty: 0, km: 18, hp: 1.1,  me: 55,  ne: 9.5,  ca: 0.09, p: 0.05 },
+  { group: "kesif", name: "Arpa",                         qty: 3, km: 88, hp: 11,   me: 265, ne: 75,   ca: 0.07, p: 0.40 },
+  { group: "kesif", name: "Kırmalık Buğday",              qty: 0, km: 89, hp: 11,   me: 290, ne: 78,   ca: 0.05, p: 0.40 },
+  { group: "kesif", name: "Mısır",                        qty: 2, km: 88, hp: 8,    me: 330, ne: 83,   ca: 0.05, p: 0.30 },
+  { group: "kesif", name: "Yulaf",                        qty: 0, km: 90, hp: 11,   me: 255, ne: 65,   ca: 0.10, p: 0.35 },
+  { group: "kesif", name: "Çavdar",                       qty: 0, km: 90, hp: 12,   me: 260, ne: 75,   ca: 0.08, p: 0.30 },
+  { group: "kesif", name: "Sorgum",                       qty: 0, km: 89, hp: 10,   me: 330, ne: 81,   ca: 0.03, p: 0.42 },
+  { group: "kesif", name: "Buğday Kepeği",                qty: 0, km: 91, hp: 14,   me: 255, ne: 44,   ca: 0.13, p: 0.32 },
+  { group: "kesif", name: "Ayçiçeği Tohumu Küspesi (ATK)", qty: 0, km: 88, hp: 25,  me: 202, ne: 52,   ca: 0.40, p: 1.00 },
+  { group: "kesif", name: "Pamuk Tohumu Küspesi (PTK)",   qty: 0, km: 90, hp: 32,   me: 203, ne: 55,   ca: 0.40, p: 1.10 },
+  { group: "kesif", name: "Soya Tohumu Küspesi (STK)",    qty: 0, km: 89, hp: 44,   me: 285, ne: 70,   ca: 0.25, p: 0.60 },
+  { group: "kesif", name: "Kanola Küspesi",               qty: 0, km: 89, hp: 35,   me: 200, ne: 60,   ca: 0.60, p: 1.20 },
+  { group: "kesif", name: "Kırmızı Mercimek",             qty: 0, km: 99, hp: 24,   me: 310, ne: 226,  ca: 1.20, p: 0.25 },
+  { group: "kesif", name: "Şeker Pancarı Melası",         qty: 0, km: 85, hp: 8,    me: 190, ne: 40,   ca: 0.20, p: 0.03 },
+  { group: "mineral", name: "Tuz (NaCl)",                 qty: 0, km: 99, hp: 0,    me: 0,   ne: 0,    ca: 0.00, p: 0.00 },
+  { group: "mineral", name: "Mermer Tozu (Kalsiyum Karb.)", qty: 0, km: 99, hp: 0,  me: 0,   ne: 0,    ca: 38.0, p: 0.00 },
+  { group: "mineral", name: "DCP (Dikalsiyum Fosfat)",    qty: 0, km: 99, hp: 0,    me: 0,   ne: 0,    ca: 25.0, p: 21.0 },
+  { group: "katki", name: "Vitamin + Mineral Premiksi",   qty: 0, km: 99, hp: 0,    me: 0,   ne: 0,    ca: 0.00, p: 0.00 }
+];
+
+let m1_currentFilter = "all";
+
+function m1_populateSolverSelects() {
+  const kabaList = M1_FEEDS.map((f, i) => ({...f, i})).filter(f => f.group === "kaba");
+  const kesifList = M1_FEEDS.map((f, i) => ({...f, i})).filter(f => f.group === "kesif");
+  document.getElementById("m1_silaj_feed").innerHTML = kabaList.map(f => `<option value="${f.i}" ${f.name.includes("Mısır Silajı") ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById("m1_kuru_feed").innerHTML = kabaList.map(f => `<option value="${f.i}" ${f.name.includes("Kuru Yonca") ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById("m1_enerji_feed").innerHTML = kesifList.map(f => `<option value="${f.i}" ${f.name === "Arpa" ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById("m1_prot_feed").innerHTML = kesifList.map(f => `<option value="${f.i}" ${f.name.includes("STK") ? "selected" : ""}>${f.name}</option>`).join("");
+}
+
+function m1_setFilter(grp, btnEl) {
+  m1_currentFilter = grp;
+  document.querySelectorAll(".m1-fbtn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  m1_buildFeedRows();
+  m1_calculate();
+}
+
+function m1_buildFeedRows() {
+  const tbody = document.getElementById("m1_feeds_tbody");
+  const rows = [];
+  let lastGroup = null;
+  M1_FEEDS.forEach((f, i) => {
+    if (m1_currentFilter !== "all" && f.group !== m1_currentFilter) return;
+    if (m1_currentFilter === "all" && f.group !== lastGroup) {
+      lastGroup = f.group;
+      rows.push(`<tr class="group-header"><td colspan="15">${M1_GROUPS[f.group].label.toUpperCase()}</td></tr>`);
+    }
+    const g = M1_GROUPS[f.group];
+    rows.push(`
+      <tr>
+        <td class="center"><span class="grp-badge ${g.cls}">${g.label}</span></td>
+        <td class="left"><strong>${f.name}</strong></td>
+        <td><input type="number" class="feed-qty" id="m1_qty_${i}" value="${f.qty || ""}" step="0.01" min="0" placeholder="0" oninput="m1_onQtyChange(${i}, this.value)"></td>
+        <td>${f.km}</td><td id="m1_r_km_${i}">0.000</td>
+        <td>${f.hp}</td><td id="m1_r_hp_${i}">0.000</td>
+        <td>${f.me}</td><td id="m1_r_me_${i}">0.00</td>
+        <td>${f.ne}</td><td id="m1_r_ne_${i}">0.00</td>
+        <td>${f.ca}</td><td id="m1_r_ca_${i}">0.0000</td>
+        <td>${f.p}</td><td id="m1_r_p_${i}">0.0000</td>
+      </tr>
+    `);
+  });
+  tbody.innerHTML = rows.join("");
+}
+
+function m1_onQtyChange(idx, val) { M1_FEEDS[idx].qty = parseFloat(val) || 0; m1_calculate(); }
+function m1_clearFeeds() {
+  M1_FEEDS.forEach((f, i) => { f.qty = 0; const el = document.getElementById(`m1_qty_${i}`); if (el) el.value = ""; });
+  m1_calculate();
+}
+function m1_loadExample() {
+  document.getElementById("m1_ca").value = 452;
+  document.getElementById("m1_sv").value = 25;
+  document.getElementById("m1_sy").value = "4";
+  document.getElementById("m1_k_ca").value = 6;
+  document.getElementById("m1_k_p").value = 4.5;
+  document.getElementById("m1_k_nacl").value = 5;
+  m1_clearFeeds();
+  const a = M1_FEEDS.findIndex(x => x.name === "Arpa"), m = M1_FEEDS.findIndex(x => x.name === "Mısır");
+  if (a >= 0) { M1_FEEDS[a].qty = 3; const el = document.getElementById(`m1_qty_${a}`); if (el) el.value = 3; }
+  if (m >= 0) { M1_FEEDS[m].qty = 2; const el = document.getElementById(`m1_qty_${m}`); if (el) el.value = 2; }
+  m1_calculate();
+}
+
+function m1_getNeeds() {
+  const ca = parseFloat(document.getElementById("m1_ca").value) || 0;
+  const sv = parseFloat(document.getElementById("m1_sv").value) || 0;
+  const sy = document.getElementById("m1_sy").value;
+  const kCa = parseFloat(document.getElementById("m1_k_ca").value) || 0;
+  const kP = parseFloat(document.getElementById("m1_k_p").value) || 0;
+  const kNaCl = parseFloat(document.getElementById("m1_k_nacl").value) || 0;
+  const vp = M1_VP_TABLE[sy];
+  const ypE = ((ca / 300 + 1) * 1000) * 1.15;
+  const ypHP = (ypE * 2.356 / 2.223) * 0.1;
+  const ypCa = ca * kCa / 100, ypP = ca * kP / 100, ypNaCl = ca * kNaCl / 100;
+  const vpE = vp.nb * sv, vpHP = vp.hp * sv, vpCa = vp.ca * sv, vpP = vp.p * sv, vpNaCl = vp.nacl * sv;
+  const totE = ypE + vpE, totHP_kg = (ypHP + vpHP) / 1000, totCa_kg = (ypCa + vpCa) / 1000, totP_kg = (ypP + vpP) / 1000, totNaCl_kg = (ypNaCl + vpNaCl) / 1000;
+  const km2 = (ca * 0.02) + (sv * 0.1), km25 = (ca * 0.025) + (sv * 0.1), kmOrt = (km2 + km25) / 2;
+  return { ypE, ypHP, ypCa, ypP, ypNaCl, vpE, vpHP, vpCa, vpP, vpNaCl, totE, totHP_kg, totCa_kg, totP_kg, totNaCl_kg, km2, km25, kmOrt };
+}
+
+function m1_autoBalance() {
+  const needs = m1_getNeeds();
+  let rawM1Kaba = parseFloat(document.getElementById("m1_kaba_pct").value);
+  if (isNaN(rawM1Kaba)) rawM1Kaba = 40;
+  const kabaPctVal = Math.min(45, Math.max(35, rawM1Kaba));
+  if (rawM1Kaba !== kabaPctVal) {
+    document.getElementById("m1_kaba_pct").value = kabaPctVal;
+  }
+  const kabaPct = kabaPctVal / 100;
+  const iSilaj = parseInt(document.getElementById("m1_silaj_feed").value, 10);
+  const iKuru = parseInt(document.getElementById("m1_kuru_feed").value, 10);
+  const iEnerji = parseInt(document.getElementById("m1_enerji_feed").value, 10);
+  const iProt = parseInt(document.getElementById("m1_prot_feed").value, 10);
+  const iDCP = M1_FEEDS.findIndex(x => x.name.includes("DCP"));
+  const iMermer = M1_FEEDS.findIndex(x => x.name.includes("Mermer"));
+  const iTuz = M1_FEEDS.findIndex(x => x.name.includes("Tuz"));
+
+  const logs = [];
+  M1_FEEDS.forEach(f => f.qty = 0);
+  const fSilaj = M1_FEEDS[iSilaj], fKuru = M1_FEEDS[iKuru], fEnerji = M1_FEEDS[iEnerji], fProt = M1_FEEDS[iProt];
+
+  const targetKabaKM = needs.kmOrt * kabaPct;
+  fSilaj.qty = Number(((targetKabaKM * 0.55) / (fSilaj.km / 100)).toFixed(2));
+  fKuru.qty = Number(((targetKabaKM * 0.45) / (fKuru.km / 100)).toFixed(2));
+  logs.push(`<strong>1. KM Sabitleme (Kaba Yem):</strong> Hedef KM (${fmt(needs.kmOrt, 2)} kg) × %${Math.round(kabaPct*100)} = ${fmt(targetKabaKM, 2)} kg kaba KM. ${fSilaj.name}: <strong>${fSilaj.qty} kg</strong>, ${fKuru.name}: <strong>${fKuru.qty} kg</strong>.`);
+
+  const remKM = Math.max(0.5, needs.kmOrt - ((fSilaj.qty * fSilaj.km + fKuru.qty * fKuru.km) / 100));
+  const curHP = (fSilaj.qty * fSilaj.hp + fKuru.qty * fKuru.hp) / 100;
+  const remHP = Math.max(0.1, needs.totHP_kg - curHP);
+  const a1 = fEnerji.km / 100, b1 = fProt.km / 100, a2 = fEnerji.hp / 100, b2 = fProt.hp / 100;
+  const det = a1 * b2 - a2 * b1;
+  let qE = 0, qP = 0;
+  if (Math.abs(det) > 0.0001) {
+    qE = (remKM * b2 - remHP * b1) / det;
+    qP = (a1 * remHP - a2 * remKM) / det;
+    if (qE < 0) { qE = 0; qP = remKM / b1; }
+    if (qP < 0) { qP = 0; qE = remKM / a1; }
+  } else { qE = remKM / (a1 || 0.88); }
+  fEnerji.qty = Number(qE.toFixed(2)); fProt.qty = Number(qP.toFixed(2));
+  logs.push(`<strong>2. Kesif Yem (Enerji & HP) Dengeleme:</strong> Kalan ${fmt(remKM, 2)} kg KM ve ${fmt(remHP, 3)} kg HP için → ${fEnerji.name}: <strong>${fEnerji.qty} kg</strong>, ${fProt.name}: <strong>${fProt.qty} kg</strong>.`);
+
+  let sumP = 0, sumCa = 0;
+  [fSilaj, fKuru, fEnerji, fProt].forEach(f => { sumP += (f.qty * f.p) / 100; sumCa += (f.qty * f.ca) / 100; });
+  if (iDCP >= 0 && sumP < needs.totP_kg) {
+    const needP = needs.totP_kg - sumP;
+    M1_FEEDS[iDCP].qty = Number((needP / (M1_FEEDS[iDCP].p / 100)).toFixed(3));
+    sumCa += (M1_FEEDS[iDCP].qty * M1_FEEDS[iDCP].ca) / 100;
+    logs.push(`<strong>3a. Fosfor (P) Dengeleme:</strong> DCP <strong>${M1_FEEDS[iDCP].qty} kg</strong>.`);
+  }
+  if (iMermer >= 0 && sumCa < needs.totCa_kg) {
+    const needCa = needs.totCa_kg - sumCa;
+    M1_FEEDS[iMermer].qty = Number((needCa / (M1_FEEDS[iMermer].ca / 100)).toFixed(3));
+    logs.push(`<strong>3b. Kalsiyum (Ca) Dengeleme:</strong> Mermer Tozu <strong>${M1_FEEDS[iMermer].qty} kg</strong>.`);
+  }
+  if (iTuz >= 0) {
+    M1_FEEDS[iTuz].qty = Number(needs.totNaCl_kg.toFixed(3));
+    logs.push(`<strong>4. Tuz (NaCl):</strong> <strong>${M1_FEEDS[iTuz].qty} kg</strong>.`);
+  }
+
+  m1_setFilter("all", document.querySelector(".m1-fbtn"));
+  M1_FEEDS.forEach((f, i) => { const el = document.getElementById(`m1_qty_${i}`); if (el) el.value = f.qty > 0 ? f.qty : ""; });
+  m1_calculate();
+  const logEl = document.getElementById("m1_solver_log");
+  logEl.innerHTML = `<strong>Deneme-Yanılma Çözüm Adımları:</strong><ol>${logs.map(l => `<li>${l}</li>`).join("")}</ol>`;
+  logEl.classList.add("show");
+}
+
+function m1_calculate() {
+  const n = m1_getNeeds();
+  document.getElementById("m1_km2").textContent = fmt(n.km2, 2);
+  document.getElementById("m1_km25").textContent = fmt(n.km25, 2);
+  document.getElementById("m1_km_ort").textContent = fmt(n.kmOrt, 2);
+  document.getElementById("m1_summary_tbody").innerHTML = `
+    <tr><td class="left">Enerji (NB)</td><td>${fmt(n.ypE, 2)}</td><td>${fmt(n.vpE, 2)}</td><td><strong>${fmt(n.totE, 2)} NB</strong></td></tr>
+    <tr><td class="left">Ham Protein</td><td>${fmt(n.ypHP, 2)} gr</td><td>${fmt(n.vpHP, 2)} gr</td><td><strong>${fmt(n.totHP_kg, 3)} kg</strong></td></tr>
+    <tr><td class="left">Kalsiyum (Ca)</td><td>${fmt(n.ypCa, 2)} gr</td><td>${fmt(n.vpCa, 2)} gr</td><td><strong>${fmt(n.totCa_kg, 4)} kg</strong></td></tr>
+    <tr><td class="left">Fosfor (P)</td><td>${fmt(n.ypP, 2)} gr</td><td>${fmt(n.vpP, 2)} gr</td><td><strong>${fmt(n.totP_kg, 4)} kg</strong></td></tr>
+    <tr><td class="left">Tuz (NaCl)</td><td>${fmt(n.ypNaCl, 2)} gr</td><td>${fmt(n.vpNaCl, 2)} gr</td><td><strong>${fmt(n.totNaCl_kg, 4)} kg</strong></td></tr>
+  `;
+  let sumQty = 0, sumKM = 0, sumHP = 0, sumME = 0, sumNE = 0, sumCa = 0, sumP = 0, kabaKM = 0, kesifKM = 0;
+  M1_FEEDS.forEach((f, i) => {
+    const q = f.qty || 0, rKM = (q * f.km) / 100, rHP = (q * f.hp) / 100, rME = (q * f.me) / 100, rNE = (q * f.ne) / 100, rCa = (q * f.ca) / 100, rP = (q * f.p) / 100;
+    sumQty += q; sumKM += rKM; sumHP += rHP; sumME += rME; sumNE += rNE; sumCa += rCa; sumP += rP;
+    if (f.group === "kaba") kabaKM += rKM;
+    if (f.group === "kesif") kesifKM += rKM;
+    const elKM = document.getElementById(`m1_r_km_${i}`);
+    if (elKM) {
+      elKM.textContent = fmt(rKM, 3);
+      document.getElementById(`m1_r_hp_${i}`).textContent = fmt(rHP, 3);
+      document.getElementById(`m1_r_me_${i}`).textContent = fmt(rME, 2);
+      document.getElementById(`m1_r_ne_${i}`).textContent = fmt(rNE, 2);
+      document.getElementById(`m1_r_ca_${i}`).textContent = fmt(rCa, 4);
+      document.getElementById(`m1_r_p_${i}`).textContent = fmt(rP, 4);
+    }
+  });
+  const kkM1 = kontrolKabaKesifOrani(kabaKM, kesifKM);
+  const kkBadgeM1 = kkM1.durum === 'bos' ? '' : `<span class="badge ${kkM1.cls}">${kkM1.mesaj}</span>`;
+  document.getElementById("m1_ratio_bar").innerHTML = `
+    <span><strong>Kaba / Kesif (KM bazında):</strong> %${fmt(kkM1.kabaOran, 1)} Kaba / %${fmt(kkM1.kesifOran, 1)} Kesif ${kkBadgeM1}</span>
+    <span><strong>Toplam ME:</strong> ${fmt(sumME, 2)}</span>
+    <span><strong>Toplam NE:</strong> ${fmt(sumNE, 2)}</span>
+  `;
+  const diffKM = n.kmOrt - sumKM, diffHP = n.totHP_kg - sumHP, diffCa = n.totCa_kg - sumCa, diffP = n.totP_kg - sumP;
+  const needME_m1 = (n.totE / 1000) * M1_ME_PER_NB;
+  const needNE_m1 = (n.totE / 1000);
+  const diffME_m1 = needME_m1 - sumME;
+  const diffNE_m1 = needNE_m1 - sumNE;
+  document.getElementById("m1_feeds_tfoot").innerHTML = `
+    <tr class="total-row"><td class="left" colspan="2">TOPLAM (Tüm Gruplar)</td><td>${fmt(sumQty, 2)}</td><td colspan="2">${fmt(sumKM, 3)}</td><td colspan="2">${fmt(sumHP, 3)}</td><td colspan="2">${fmt(sumME, 2)}</td><td colspan="2">${fmt(sumNE, 2)}</td><td colspan="2">${fmt(sumCa, 4)}</td><td colspan="2">${fmt(sumP, 4)}</td></tr>
+    <tr class="need-row"><td class="left" colspan="2">İHTİYAÇ</td><td>-</td><td colspan="2">${fmt(n.kmOrt, 3)}</td><td colspan="2">${fmt(n.totHP_kg, 3)}</td><td colspan="2">${fmt(needME_m1, 2)}*</td><td colspan="2">${fmt(needNE_m1, 2)}*</td><td colspan="2">${fmt(n.totCa_kg, 4)}</td><td colspan="2">${fmt(n.totP_kg, 4)}</td></tr>
+    <tr class="diff-row"><td class="left" colspan="2">FARK (İhtiyaç − Toplam)</td><td>-</td><td colspan="2">${fmt(diffKM, 3)} ${badgeForDiff(diffKM)}</td><td colspan="2">${fmt(diffHP, 3)} ${badgeForDiff(diffHP)}</td><td colspan="2">${fmt(diffME_m1, 2)} ${badgeForDiff(diffME_m1)}</td><td colspan="2">${fmt(diffNE_m1, 2)} ${badgeForDiff(diffNE_m1)}</td><td colspan="2">${fmt(diffCa, 4)} ${badgeForDiff(diffCa)}</td><td colspan="2">${fmt(diffP, 4)} ${badgeForDiff(diffP)}</td></tr>
+  `;
+}
+
+/* ==================== M2: İLERİ SÜT SIĞIRI (NRC 2001) ==================== */
+const M2_GROUPS = {
+  kaba:    { label: "Kaba Yemler",         cls: "grp-kaba" },
+  kesif:   { label: "Kesif Yemler",        cls: "grp-kesif" },
+  karma:   { label: "Ticari Karma Yemler", cls: "grp-karma" },
+  mineral: { label: "Mineral Kaynakları",  cls: "grp-min" }
+};
+
+const M2_FEEDS = [{"group": "kesif", "name": "Arpa", "qty": 0, "km": 89.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 12.0, "rup": 28.0, "hs": 5.0, "adf": 7.0, "ndf": 19.0, "endf": 34.0, "hyag": 2.1, "hkul": 3.0, "ca": 0.06, "p": 0.38, "k": 0.6, "cl": 0.18, "s": 0.16, "zn": 23.0}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Kabuklu", "qty": 0, "km": 91.0, "me": 2.061, "tdn": 57.0, "nem": 1.209, "neg": 0.644, "nel": 1.276, "hp": 31.0, "rup": 35.0, "hs": 27.0, "adf": 32.0, "ndf": 44.0, "endf": 37.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.4, "p": 1.03, "k": 1.0, "cl": 0.0, "s": 0.3, "zn": 85.0}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Solv.", "qty": 0, "km": 92.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 38.0, "rup": 27.0, "hs": 20.0, "adf": 24.0, "ndf": 36.0, "endf": 23.0, "hyag": 2.5, "hkul": 8.0, "ca": 0.44, "p": 0.97, "k": 1.2, "cl": 0.15, "s": 0.33, "zn": 55.0}, {"group": "mineral", "name": "Tuz", "qty": 0, "km": 95.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 90.0, "ca": 0.0, "p": 0.0, "k": 0.0, "cl": 60.0, "s": 0.0, "zn": 0.0}, {"group": "kesif", "name": "Buğday", "qty": 0, "km": 89.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 14.0, "rup": 23.0, "hs": 3.0, "adf": 4.0, "ndf": 12.0, "endf": 0.0, "hyag": 2.3, "hkul": 2.0, "ca": 0.05, "p": 0.43, "k": 0.4, "cl": 0.09, "s": 0.15, "zn": 40.0}, {"group": "kesif", "name": "Buğday Kepeği", "qty": 0, "km": 89.0, "me": 2.53, "tdn": 70.0, "nem": 1.633, "neg": 1.026, "nel": 1.595, "hp": 17.0, "rup": 28.0, "hs": 11.0, "adf": 13.0, "ndf": 46.0, "endf": 4.0, "hyag": 4.5, "hkul": 7.0, "ca": 0.13, "p": 1.29, "k": 1.4, "cl": 0.05, "s": 0.24, "zn": 96.0}, {"group": "kesif", "name": "Çavdar", "qty": 0, "km": 89.0, "me": 2.964, "tdn": 82.0, "nem": 2.002, "neg": 1.348, "nel": 1.889, "hp": 12.0, "rup": 20.0, "hs": 2.0, "adf": 9.0, "ndf": 19.0, "endf": 34.0, "hyag": 1.7, "hkul": 2.0, "ca": 0.07, "p": 0.39, "k": 0.5, "cl": 0.03, "s": 0.17, "zn": 33.0}, {"group": "kesif", "name": "Çiğit", "qty": 0, "km": 91.0, "me": 3.434, "tdn": 95.0, "nem": 2.382, "neg": 1.668, "nel": 2.208, "hp": 23.0, "rup": 38.0, "hs": 29.0, "adf": 39.0, "ndf": 47.0, "endf": 100.0, "hyag": 17.8, "hkul": 4.0, "ca": 0.14, "p": 0.64, "k": 1.1, "cl": 0.06, "s": 0.24, "zn": 34.0}, {"group": "kesif", "name": "Melas", "qty": 0, "km": 77.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 9.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.2, "hkul": 12.0, "ca": 0.12, "p": 0.03, "k": 6.0, "cl": 1.64, "s": 0.6, "zn": 18.0}, {"group": "kesif", "name": "Mısır", "qty": 0, "km": 88.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 9.0, "rup": 58.0, "hs": 2.0, "adf": 3.0, "ndf": 9.0, "endf": 60.0, "hyag": 4.3, "hkul": 2.0, "ca": 0.02, "p": 0.3, "k": 0.4, "cl": 0.05, "s": 0.12, "zn": 18.0}, {"group": "kesif", "name": "Mısır Gluten Unu, %60 HP", "qty": 0, "km": 91.0, "me": 3.217, "tdn": 89.0, "nem": 2.209, "neg": 1.524, "nel": 2.06, "hp": 67.0, "rup": 60.0, "hs": 4.0, "adf": 6.0, "ndf": 11.0, "endf": 23.0, "hyag": 2.6, "hkul": 3.0, "ca": 0.06, "p": 0.54, "k": 0.2, "cl": 0.1, "s": 0.82, "zn": 40.0}, {"group": "kesif", "name": "Mısır Gluten Yemi", "qty": 0, "km": 90.0, "me": 2.892, "tdn": 80.0, "nem": 1.942, "neg": 1.296, "nel": 1.84, "hp": 22.0, "rup": 25.0, "hs": 9.0, "adf": 12.0, "ndf": 40.0, "endf": 36.0, "hyag": 3.2, "hkul": 7.0, "ca": 0.12, "p": 0.85, "k": 1.3, "cl": 0.25, "s": 0.33, "zn": 84.0}, {"group": "kesif", "name": "Mısır Kepeği", "qty": 0, "km": 91.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 0.0, "hs": 10.0, "adf": 17.0, "ndf": 51.0, "endf": 0.0, "hyag": 6.3, "hkul": 3.0, "ca": 0.04, "p": 0.15, "k": 0.1, "cl": 0.13, "s": 0.08, "zn": 18.0}, {"group": "kesif", "name": "Pamuk Tohumu Küspesi, %41 Solv.", "qty": 0, "km": 90.0, "me": 2.784, "tdn": 77.0, "nem": 1.851, "neg": 1.218, "nel": 1.767, "hp": 48.0, "rup": 42.0, "hs": 13.0, "adf": 17.0, "ndf": 25.0, "endf": 23.0, "hyag": 1.8, "hkul": 7.0, "ca": 0.22, "p": 1.25, "k": 1.7, "cl": 0.05, "s": 0.44, "zn": 66.0}, {"group": "kesif", "name": "SFK %44", "qty": 0, "km": 91.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 49.0, "rup": 35.0, "hs": 6.0, "adf": 10.0, "ndf": 15.0, "endf": 23.0, "hyag": 1.6, "hkul": 7.0, "ca": 0.38, "p": 0.71, "k": 2.3, "cl": 0.07, "s": 0.43, "zn": 62.0}, {"group": "kesif", "name": "Pancar Posası, Kuru", "qty": 0, "km": 91.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 11.0, "rup": 44.0, "hs": 21.0, "adf": 21.0, "ndf": 41.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.65, "p": 0.08, "k": 1.4, "cl": 0.4, "s": 0.22, "zn": 22.0}, {"group": "kesif", "name": "Soya, Tam Yağlı", "qty": 0, "km": 88.0, "me": 3.362, "tdn": 93.0, "nem": 2.325, "neg": 1.621, "nel": 2.159, "hp": 40.0, "rup": 35.0, "hs": 9.0, "adf": 11.0, "ndf": 15.0, "endf": 100.0, "hyag": 18.8, "hkul": 5.0, "ca": 0.27, "p": 0.64, "k": 2.0, "cl": 0.03, "s": 0.34, "zn": 56.0}, {"group": "karma", "name": "SÜT YEMİ, 2.5 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.81, "tdn": 69.0, "nem": 1.7, "neg": 1.15, "nel": 1.57, "hp": 20.8, "rup": 31.0, "hs": 12.5, "adf": 13.7, "ndf": 33.4, "endf": 34.0, "hyag": 3.8, "hkul": 8.2, "ca": 0.38, "p": 0.71, "k": 2.3, "cl": 0.07, "s": 0.0, "zn": 0.0}, {"group": "karma", "name": "SÜT YEMİ, 2.6 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.92, "tdn": 70.6, "nem": 1.73, "neg": 1.17, "nel": 1.6, "hp": 21.2, "rup": 28.6, "hs": 10.0, "adf": 11.5, "ndf": 31.5, "endf": 34.0, "hyag": 4.3, "hkul": 8.0, "ca": 1.23, "p": 0.8, "k": 1.2, "cl": 0.42, "s": 0.0, "zn": 0.0}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 70.7, "nem": 1.7, "neg": 1.18, "nel": 1.61, "hp": 21.6, "rup": 28.6, "hs": 9.6, "adf": 10.3, "ndf": 29.1, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.8, "k": 1.4, "cl": 0.4, "s": 0.0, "zn": 0.0}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %21 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 71.0, "nem": 1.75, "neg": 1.2, "nel": 1.63, "hp": 23.76, "rup": 28.6, "hs": 9.8, "adf": 10.4, "ndf": 28.0, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.81, "k": 1.4, "cl": 0.4, "s": 0.0, "zn": 0.0}, {"group": "kesif", "name": "BESİ YEMİ, 2.55 Mcal, %17 HP", "qty": 0, "km": 90.0, "me": 2.83, "tdn": 69.0, "nem": 1.7, "neg": 1.1, "nel": 1.55, "hp": 19.0, "rup": 30.0, "hs": 12.0, "adf": 12.6, "ndf": 34.9, "endf": 30.0, "hyag": 3.4, "hkul": 8.2, "ca": 1.24, "p": 0.87, "k": 1.3, "cl": 0.5, "s": 0.0, "zn": 0.0}, {"group": "kesif", "name": "BESİ YEMİ, 2.6 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.85, "tdn": 70.2, "nem": 1.73, "neg": 1.12, "nel": 1.6, "hp": 16.7, "rup": 31.0, "hs": 12.4, "adf": 12.9, "ndf": 34.7, "endf": 30.0, "hyag": 3.1, "hkul": 7.8, "ca": 1.13, "p": 0.83, "k": 1.2, "cl": 0.52, "s": 0.0, "zn": 0.0}, {"group": "kesif", "name": "BESİ YEMİ, 2.65 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.95, "tdn": 71.8, "nem": 1.76, "neg": 1.16, "nel": 1.6, "hp": 16.7, "rup": 30.0, "hs": 8.5, "adf": 9.7, "ndf": 31.3, "endf": 30.0, "hyag": 3.4, "hkul": 7.7, "ca": 1.17, "p": 0.77, "k": 1.17, "cl": 0.52, "s": 0.0, "zn": 0.0}, {"group": "kesif", "name": "BESİ YEMİ, 2.75 Mcal, %15.5 HP", "qty": 0, "km": 90.0, "me": 3.04, "tdn": 72.9, "nem": 1.77, "neg": 1.19, "nel": 1.66, "hp": 17.22, "rup": 31.0, "hs": 7.8, "adf": 9.2, "ndf": 30.1, "endf": 30.0, "hyag": 4.4, "hkul": 7.0, "ca": 1.12, "p": 0.71, "k": 1.09, "cl": 0.44, "s": 0.0, "zn": 0.0}, {"group": "kaba", "name": "Arpa Samanı", "qty": 0, "km": 90.0, "me": 1.554, "tdn": 43.0, "nem": 0.715, "neg": 0.182, "nel": 0.934, "hp": 4.0, "rup": 70.0, "hs": 42.0, "adf": 52.0, "ndf": 78.0, "endf": 100.0, "hyag": 1.9, "hkul": 7.0, "ca": 0.33, "p": 0.08, "k": 2.1, "cl": 0.67, "s": 0.16, "zn": 7.0}, {"group": "kaba", "name": "Arpa Silajı", "qty": 0, "km": 35.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 22.0, "hs": 34.0, "adf": 37.0, "ndf": 58.0, "endf": 61.0, "hyag": 3.0, "hkul": 9.0, "ca": 0.46, "p": 0.3, "k": 2.4, "cl": 0.0, "s": 0.22, "zn": 28.0}, {"group": "kaba", "name": "Tritikale Silajı", "qty": 0, "km": 34.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 14.0, "rup": 0.0, "hs": 30.0, "adf": 39.0, "ndf": 56.0, "endf": 61.0, "hyag": 3.6, "hkul": 0.0, "ca": 0.58, "p": 0.34, "k": 2.7, "cl": 0.0, "s": 0.28, "zn": 36.0}, {"group": "kaba", "name": "Yonca Kuru Otu, Orta Çiçeklenme", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 17.0, "rup": 23.0, "hs": 30.0, "adf": 36.0, "ndf": 47.0, "endf": 92.0, "hyag": 2.3, "hkul": 9.0, "ca": 1.4, "p": 0.24, "k": 2.0, "cl": 0.38, "s": 0.26, "zn": 24.0}, {"group": "kaba", "name": "Yonca Kuru Otu, Tam Çiçeklenme", "qty": 0, "km": 88.0, "me": 1.952, "tdn": 54.0, "nem": 1.107, "neg": 0.55, "nel": 1.203, "hp": 16.0, "rup": 25.0, "hs": 34.0, "adf": 40.0, "ndf": 52.0, "endf": 92.0, "hyag": 2.0, "hkul": 8.0, "ca": 1.2, "p": 0.23, "k": 1.7, "cl": 0.37, "s": 0.23, "zn": 23.0}, {"group": "kaba", "name": "Yonca, Silaj", "qty": 0, "km": 30.0, "me": 1.988, "tdn": 55.0, "nem": 1.141, "neg": 0.581, "nel": 1.228, "hp": 18.0, "rup": 19.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29, "k": 2.6, "cl": 0.41, "s": 0.29, "zn": 26.0}, {"group": "kaba", "name": "Yonca, Soldurulmuş Silaj", "qty": 0, "km": 39.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 22.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29, "k": 2.6, "cl": 0.41, "s": 0.29, "zn": 26.0}, {"group": "kaba", "name": "Yonca, Yeşil", "qty": 0, "km": 24.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 19.0, "rup": 18.0, "hs": 27.0, "adf": 34.0, "ndf": 46.0, "endf": 41.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.35, "p": 0.27, "k": 2.6, "cl": 0.4, "s": 0.28, "zn": 18.0}, {"group": "kaba", "name": "Yulaf Silajı", "qty": 0, "km": 35.0, "me": 2.169, "tdn": 60.0, "nem": 1.309, "neg": 0.736, "nel": 1.35, "hp": 12.0, "rup": 21.0, "hs": 31.0, "adf": 39.0, "ndf": 59.0, "endf": 61.0, "hyag": 3.2, "hkul": 10.0, "ca": 0.34, "p": 0.3, "k": 2.4, "cl": 0.5, "s": 0.25, "zn": 27.0}, {"group": "kaba", "name": "Buğday Hasılı, Yeşil", "qty": 0, "km": 21.0, "me": 2.567, "tdn": 71.0, "nem": 1.665, "neg": 1.055, "nel": 1.619, "hp": 20.0, "rup": 16.0, "hs": 18.0, "adf": 30.0, "ndf": 50.0, "endf": 41.0, "hyag": 4.0, "hkul": 13.0, "ca": 0.35, "p": 0.36, "k": 3.1, "cl": 0.67, "s": 0.22, "zn": 0.0}, {"group": "kaba", "name": "Buğday Samanı", "qty": 0, "km": 91.0, "me": 1.518, "tdn": 42.0, "nem": 0.678, "neg": 0.147, "nel": 0.909, "hp": 3.0, "rup": 60.0, "hs": 43.0, "adf": 58.0, "ndf": 81.0, "endf": 98.0, "hyag": 1.8, "hkul": 8.0, "ca": 0.16, "p": 0.05, "k": 1.3, "cl": 0.32, "s": 0.17, "zn": 6.0}, {"group": "kaba", "name": "Buğday Silajı", "qty": 0, "km": 33.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 21.0, "hs": 28.0, "adf": 37.0, "ndf": 62.0, "endf": 61.0, "hyag": 3.2, "hkul": 8.0, "ca": 0.4, "p": 0.28, "k": 2.1, "cl": 0.5, "s": 0.21, "zn": 27.0}, {"group": "kaba", "name": "Çayır Kuru Otu", "qty": 0, "km": 88.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 10.0, "rup": 30.0, "hs": 33.0, "adf": 41.0, "ndf": 63.0, "endf": 98.0, "hyag": 3.0, "hkul": 6.0, "ca": 0.6, "p": 0.21, "k": 2.0, "cl": 0.0, "s": 0.2, "zn": 28.0}, {"group": "kaba", "name": "Çayır Otu Silajı", "qty": 0, "km": 30.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 11.0, "rup": 24.0, "hs": 32.0, "adf": 39.0, "ndf": 60.0, "endf": 61.0, "hyag": 3.4, "hkul": 8.0, "ca": 0.7, "p": 0.24, "k": 2.1, "cl": 0.0, "s": 0.22, "zn": 29.0}, {"group": "kaba", "name": "Fiğ Kuru Otu", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 14.0, "hs": 30.0, "adf": 33.0, "ndf": 48.0, "endf": 92.0, "hyag": 1.8, "hkul": 8.0, "ca": 1.25, "p": 0.34, "k": 2.4, "cl": 0.0, "s": 0.13, "zn": 0.0}, {"group": "kaba", "name": "Mısır Hasılı, Kurutulmuş", "qty": 0, "km": 80.0, "me": 2.422, "tdn": 67.0, "nem": 1.538, "neg": 0.942, "nel": 1.522, "hp": 9.0, "rup": 45.0, "hs": 25.0, "adf": 29.0, "ndf": 48.0, "endf": 100.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.5, "p": 0.25, "k": 0.9, "cl": 0.2, "s": 0.14, "zn": 0.0}, {"group": "kaba", "name": "Mısır Silajı, Hamur olumu", "qty": 0, "km": 34.0, "me": 2.603, "tdn": 72.0, "nem": 1.696, "neg": 1.082, "nel": 1.644, "hp": 8.0, "rup": 28.0, "hs": 21.0, "adf": 27.0, "ndf": 46.0, "endf": 70.0, "hyag": 3.1, "hkul": 5.0, "ca": 0.28, "p": 0.23, "k": 1.1, "cl": 0.2, "s": 0.12, "zn": 22.0}, {"group": "kaba", "name": "Mısır Silajı, süt olumu", "qty": 0, "km": 26.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 8.0, "rup": 18.0, "hs": 26.0, "adf": 32.0, "ndf": 54.0, "endf": 60.0, "hyag": 2.8, "hkul": 6.0, "ca": 0.4, "p": 0.27, "k": 1.6, "cl": 0.0, "s": 0.11, "zn": 20.0}, {"group": "kaba", "name": "Mısır Sapı", "qty": 0, "km": 80.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 5.0, "rup": 30.0, "hs": 35.0, "adf": 44.0, "ndf": 70.0, "endf": 100.0, "hyag": 1.3, "hkul": 7.0, "ca": 0.35, "p": 0.19, "k": 1.1, "cl": 0.3, "s": 0.14, "zn": 22.0}, {"group": "kaba", "name": "Pancar Posası, Yaş", "qty": 0, "km": 17.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 35.0, "hs": 20.0, "adf": 23.0, "ndf": 48.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.68, "p": 0.08, "k": 1.4, "cl": 0.4, "s": 0.21, "zn": 20.0}, {"group": "kaba", "name": "Bira Posası, Yaş", "qty": 0, "km": 23.0, "me": 3.073, "tdn": 85.0, "nem": 2.092, "neg": 1.425, "nel": 1.962, "hp": 26.0, "rup": 52.0, "hs": 13.0, "adf": 21.0, "ndf": 44.0, "endf": 18.0, "hyag": 7.6, "hkul": 4.0, "ca": 0.29, "p": 0.61, "k": 0.1, "cl": 0.15, "s": 0.32, "zn": 78.0}, {"group": "mineral", "name": "Dikalsiyum Fosfat", "qty": 0, "km": 96.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 94.0, "ca": 22.0, "p": 18.65, "k": 0.1, "cl": 0.0, "s": 1.0, "zn": 70.0}, {"group": "mineral", "name": "Kireç Taşı", "qty": 0, "km": 98.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 98.0, "ca": 34.0, "p": 0.02, "k": 0.0, "cl": 0.0, "s": 0.03, "zn": 0.0}];
+let m2_currentFilter = "all";
+
+function m2_setFilter(grp, btnEl) {
+  m2_currentFilter = grp;
+  document.querySelectorAll(".m2-fbtn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  m2_buildFeedRows();
+  m2_calculate();
+}
+
+function m2_buildFeedRows() {
+  const tbody = document.getElementById("m2_feeds_tbody");
+  const rows = [];
+  let lastGroup = null;
+  M2_FEEDS.forEach((f, i) => {
+    if (m2_currentFilter !== "all" && f.group !== m2_currentFilter) return;
+    if (m2_currentFilter === "all" && f.group !== lastGroup) {
+      lastGroup = f.group;
+      rows.push(`<tr class="group-header"><td colspan="16">${M2_GROUPS[f.group].label.toUpperCase()}</td></tr>`);
+    }
+    const g = M2_GROUPS[f.group];
+    rows.push(`
+      <tr>
+        <td class="center"><span class="grp-badge ${g.cls}">${g.label}</span></td>
+        <td class="left"><strong>${f.name}</strong></td>
+        <td><input type="number" class="feed-qty" id="m2_qty_${i}" value="${f.qty || ""}" step="0.05" min="0" placeholder="0" oninput="m2_onQtyChange(${i}, this.value)"></td>
+        <td>${f.km}</td>
+        <td id="m2_r_km_${i}">0.00</td>
+        <td>${f.me}</td>
+        <td>${f.nel}</td>
+        <td>${f.hp}</td>
+        <td>${f.rup}</td>
+        <td>${f.adf}</td>
+        <td>${f.ndf}</td>
+        <td>${f.endf}</td>
+        <td>${f.hyag}</td>
+        <td>${f.hkul}</td>
+        <td>${f.ca}</td>
+        <td>${f.p}</td>
+      </tr>
+    `);
+  });
+  tbody.innerHTML = rows.join("");
+}
+
+function m2_onQtyChange(idx, val) { M2_FEEDS[idx].qty = parseFloat(val) || 0; m2_calculate(); }
+
+function m2_clearFeeds() {
+  M2_FEEDS.forEach((f, i) => {
+    f.qty = 0;
+    const el = document.getElementById(`m2_qty_${i}`);
+    if (el) el.value = "";
+  });
+  m2_calculate();
+}
+
+function m2_loadExample() {
+  document.getElementById("m2_ca").value = 500;
+  document.getElementById("m2_cad").value = 0;
+  document.getElementById("m2_sv").value = 10;
+  document.getElementById("m2_sy").value = 3.4;
+  document.getElementById("m2_sp").value = 3.26;
+  document.getElementById("m2_dim").value = 100;
+  m2_clearFeeds();
+  const presets = {
+    "Mısır": 2.06,
+    "SÜT YEMİ, 2.7 Mcal, %19 HP": 3.06,
+    "Yonca Kuru Otu, Tam Çiçeklenme": 1.93,
+    "Buğday Samanı": 5.87,
+    "Kireç Taşı": 0.12
+  };
+  M2_FEEDS.forEach((f, i) => {
+    if (presets[f.name] !== undefined) {
+      f.qty = presets[f.name];
+      const el = document.getElementById(`m2_qty_${i}`);
+      if (el) el.value = f.qty;
+    }
+  });
+  m2_calculate();
+}
+
+function m2_calculate() {
+  const ca = parseFloat(document.getElementById("m2_ca").value) || 0;
+  const cad = parseFloat(document.getElementById("m2_cad").value) || 0;
+  const sv = parseFloat(document.getElementById("m2_sv").value) || 0;
+  const sy = parseFloat(document.getElementById("m2_sy").value) || 0;
+  const sp = parseFloat(document.getElementById("m2_sp").value) || 0;
+  const dim = parseFloat(document.getElementById("m2_dim").value) || 0;
+
+  // %4 DSV (Fat Corrected Milk)
+  const dsv4 = 0.4 * sv + 15 * (sv * sy / 100);
+  // NRC 2001 yaklaşık KM tüketimi
+  const dmiFactor = dim > 0 ? (1 - Math.exp(-0.192 * (dim / 7 + 3.67))) : 1;
+  const reqKM = (0.372 * dsv4 + 0.0968 * Math.pow(ca, 0.75)) * dmiFactor;
+
+  // NRC 2001 yaklaşık enerji ve protein gereksinmeleri
+  const ypNEl = 0.08 * Math.pow(ca, 0.75);
+  const vpNEl = sv * (0.0929 * sy + 0.0547 * sp + 0.192);
+  const cadNEl = cad * 4.5;
+  const reqNEl = ypNEl + vpNEl + cadNEl;
+
+  const ypME = ypNEl / 0.6015;
+  const vpME = vpNEl / 0.596;
+  const reqME = ypME + vpME + (cad * 7.5);
+
+  const ypHP = 3.44 * Math.pow(ca, 0.75);
+  const vpHP = sv * (sp / 100) * 1000 / 0.394;
+  const reqHP = ypHP + vpHP + (cad * 350);
+
+  const ypCa = 0.0405 * ca;
+  const vpCa = sv * 2.922;
+  const reqCa = ypCa + vpCa;
+
+  const ypP = 0.0286 * ca;
+  const vpP = sv * 1.8;
+  const reqP = ypP + vpP;
+
+  // Rasyon toplamları (HK kg/gün -> KM kg/gün üzerinden)
+  let sumHK = 0, sumKM = 0, sumME = 0, sumNEl = 0, sumHP = 0, sumRUP = 0;
+  let sumADF = 0, sumNDF = 0, sumHYag = 0, sumHKul = 0, sumCa = 0, sumP = 0;
+  let kabaKM = 0, kesifKM = 0, samanKM = 0;
+
+  M2_FEEDS.forEach((f, i) => {
+    const q = f.qty || 0;
+    const kmKg = q * (f.km / 100);
+    sumHK += q;
+    sumKM += kmKg;
+    sumME += kmKg * f.me;
+    sumNEl += kmKg * f.nel;
+    const hpG = kmKg * f.hp * 10;
+    sumHP += hpG;
+    sumRUP += hpG * (f.rup / 100);
+    sumADF += kmKg * (f.adf / 100);
+    sumNDF += kmKg * (f.ndf / 100);
+    sumHYag += kmKg * (f.hyag / 100);
+    sumHKul += kmKg * (f.hkul / 100);
+    sumCa += kmKg * f.ca * 10;
+    sumP += kmKg * f.p * 10;
+    if (f.group === "kaba") kabaKM += kmKg;
+    if (f.group === "kesif" || f.group === "karma") kesifKM += kmKg;
+    if (f.name.toLowerCase().includes("saman")) samanKM += kmKg;
+
+    const elKM = document.getElementById(`m2_r_km_${i}`);
+    if (elKM) elKM.textContent = fmt(kmKg, 2);
+  });
+
+  const adfPct = sumKM > 0 ? (sumADF / sumKM) * 100 : 0;
+  const ndfPct = sumKM > 0 ? (sumNDF / sumKM) * 100 : 0;
+  const hpPct = sumKM > 0 ? (sumHP / (sumKM * 10)) : 0;
+  const rupPctHP = sumHP > 0 ? (sumRUP / sumHP) * 100 : 0;
+  const hyagPct = sumKM > 0 ? (sumHYag / sumKM) * 100 : 0;
+  const hkulPct = sumKM > 0 ? (sumHKul / sumKM) * 100 : 0;
+  const nfcPct = sumKM > 0 ? Math.max(0, 100 - (hpPct + ndfPct + hyagPct + hkulPct)) : 0;
+  const kabaPct = sumKM > 0 ? (kabaKM / sumKM) * 100 : 0;
+  const kkM2 = kontrolKabaKesifOrani(kabaKM, kesifKM);
+  const caPRatio = sumP > 0 ? sumCa / sumP : 0;
+  const samanCA = ca > 0 ? (samanKM / ca) * 100 : 0;
+
+  document.getElementById("m2_need_tbody").innerHTML = `
+    <tr><td class="left">Kuru Madde (KM)</td><td>kg/gün</td><td>-</td><td>-</td><td><strong>${fmt(reqKM, 2)}</strong></td><td>${fmt(sumKM, 2)}</td><td>${badgeMinMax(sumKM, reqKM*0.88, reqKM*1.12)}</td></tr>
+    <tr><td class="left">Metab. Enerji (ME)</td><td>Mcal/gün</td><td>${fmt(ypME, 2)}</td><td>${fmt(vpME, 2)}</td><td><strong>${fmt(reqME, 2)}</strong></td><td>${fmt(sumME, 2)}</td><td>${badgeMinMax(sumME, reqME*0.95, reqME*1.10)}</td></tr>
+    <tr><td class="left">Net Enerji Lakt. (NEl)</td><td>Mcal/gün</td><td>${fmt(ypNEl, 2)}</td><td>${fmt(vpNEl, 2)}</td><td><strong>${fmt(reqNEl, 2)}</strong></td><td>${fmt(sumNEl, 2)}</td><td>${badgeMinMax(sumNEl, reqNEl*0.95, reqNEl*1.10)}</td></tr>
+    <tr><td class="left">Ham Protein (HP)</td><td>g/gün</td><td>${fmt(ypHP, 0)}</td><td>${fmt(vpHP, 0)}</td><td><strong>${fmt(reqHP, 0)}</strong></td><td>${fmt(sumHP, 0)}</td><td>${badgeMinMax(sumHP, reqHP*0.95, reqHP*1.10)}</td></tr>
+    <tr><td class="left">Kalsiyum (Ca)</td><td>g/gün</td><td>${fmt(ypCa, 1)}</td><td>${fmt(vpCa, 1)}</td><td><strong>${fmt(reqCa, 1)}</strong></td><td>${fmt(sumCa, 1)}</td><td>${badgeMinMax(sumCa, reqCa, reqCa*3.0)}</td></tr>
+    <tr><td class="left">Fosfor (P)</td><td>g/gün</td><td>${fmt(ypP, 1)}</td><td>${fmt(vpP, 1)}</td><td><strong>${fmt(reqP, 1)}</strong></td><td>${fmt(sumP, 1)}</td><td>${badgeMinMax(sumP, reqP, reqP*2.0)}</td></tr>
+  `;
+
+  document.getElementById("m2_ctrl_tbody").innerHTML = `
+    <tr><td class="left">Ca / P Oranı</td><td><strong>${fmt(caPRatio, 2)}</strong></td><td>1.0 – 3.0</td><td>${badgeMinMax(caPRatio, 1.0, 3.0)}</td></tr>
+    <tr><td class="left">Kaba / Kesif Oranı (KM %)</td><td><strong>%${fmt(kkM2.kabaOran, 1)} / %${fmt(kkM2.kesifOran, 1)}</strong></td><td>Kaba 35–45% / Kesif 55–65%</td><td>${kkM2.durum === "bos" ? "<span class=\"badge badge-warn\">-</span>" : `<span class="badge ${kkM2.cls}">${kkM2.durum === "ideal" ? "İdeal (Yeşil)" : (kkM2.durum === "uyari" ? "Sınır Dışı (Kırmızı)" : "Ara Bölge")}</span>`}</td></tr>
+    <tr><td class="left">NDF (KM %)</td><td><strong>%${fmt(ndfPct, 1)}</strong></td><td>28 – 45 %</td><td>${badgeMinMax(ndfPct, 28, 45)}</td></tr>
+    <tr><td class="left">ADF (KM %)</td><td><strong>%${fmt(adfPct, 1)}</strong></td><td>19 – 30 %</td><td>${badgeMinMax(adfPct, 19, 30)}</td></tr>
+    <tr><td class="left">NFC (KM %, yaklaşık)</td><td><strong>%${fmt(nfcPct, 1)}</strong></td><td>30 – 44 %</td><td>${badgeMinMax(nfcPct, 30, 44)}</td></tr>
+    <tr><td class="left">RUP (% HP)</td><td><strong>%${fmt(rupPctHP, 1)}</strong></td><td>30 – 40 %</td><td>${badgeMinMax(rupPctHP, 30, 40)}</td></tr>
+  `;
+
+  document.getElementById("m2_kpi_grid").innerHTML = `
+    <div class="kpi-card"><div class="k-label">%4 DSV (Süt Verimi)</div><div class="k-val">${fmt(dsv4, 2)} kg</div><div class="k-sub">Yağ düzeltilmiş süt</div></div>
+    <div class="kpi-card"><div class="k-label">Toplam Yaş Yem (As-Fed)</div><div class="k-val">${fmt(sumHK, 2)} kg/gün</div><div class="k-sub">KM Oranı: %${sumHK > 0 ? fmt((sumKM/sumHK)*100, 1) : "0.0"}</div></div>
+    <div class="kpi-card"><div class="k-label">Rasyon HP % (KM)</div><div class="k-val">%${fmt(hpPct, 2)}</div><div class="k-sub">RUP: ${fmt(sumRUP, 0)} g/gün</div></div>
+    <div class="kpi-card"><div class="k-label">Rasyon ME / NEl (KM)</div><div class="k-val">${sumKM > 0 ? fmt(sumME/sumKM, 2) : "0.00"} / ${sumKM > 0 ? fmt(sumNEl/sumKM, 2) : "0.00"}</div><div class="k-sub">Mcal/kg KM</div></div>
+    <div class="kpi-card"><div class="k-label">Saman (% CA)</div><div class="k-val">%${fmt(samanCA, 2)}</div><div class="k-sub">Saman KM: ${fmt(samanKM, 2)} kg</div></div>
+  `;
+
+  const dKM_m2 = reqKM - sumKM, dME_m2 = reqME - sumME, dNEl_m2 = reqNEl - sumNEl, dHP_m2 = reqHP - sumHP, dCa_m2 = reqCa - sumCa, dP_m2 = reqP - sumP;
+  document.getElementById("m2_feeds_tfoot").innerHTML = `
+    <tr class="total-row">
+      <td class="left" colspan="2">TOPLAM (Tüm Gruplar)</td>
+      <td>${fmt(sumHK, 2)}</td><td>-</td><td>${fmt(sumKM, 2)}</td>
+      <td>${fmt(sumME, 2)}</td><td>${fmt(sumNEl, 2)}</td>
+      <td>${fmt(sumHP, 0)} g</td><td>${fmt(rupPctHP, 1)}%</td>
+      <td>${fmt(adfPct, 1)}%</td><td>${fmt(ndfPct, 1)}%</td><td>-</td>
+      <td>${fmt(hyagPct, 1)}%</td><td>${fmt(hkulPct, 1)}%</td>
+      <td>${fmt(sumCa, 1)} g</td><td>${fmt(sumP, 1)} g</td>
+    </tr>
+    <tr class="need-row">
+      <td class="left" colspan="2">İHTİYAÇ</td>
+      <td>-</td><td>-</td><td>${fmt(reqKM, 2)}</td>
+      <td>${fmt(reqME, 2)}</td><td>${fmt(reqNEl, 2)}</td>
+      <td>${fmt(reqHP, 0)} g</td><td>30–40%</td>
+      <td>19–30%</td><td>28–45%</td><td>-</td>
+      <td>≤6%</td><td>-</td>
+      <td>${fmt(reqCa, 1)} g</td><td>${fmt(reqP, 1)} g</td>
+    </tr>
+    <tr class="diff-row">
+      <td class="left" colspan="2">FARK (İhtiyaç − Toplam)</td>
+      <td>-</td><td>-</td><td>${fmt(dKM_m2, 2)} ${badgeForDiff(dKM_m2)}</td>
+      <td>${fmt(dME_m2, 2)} ${badgeForDiff(dME_m2)}</td><td>${fmt(dNEl_m2, 2)} ${badgeForDiff(dNEl_m2)}</td>
+      <td>${fmt(dHP_m2, 0)} g ${badgeForDiff(dHP_m2/1000)}</td><td>-</td>
+      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+      <td>${fmt(dCa_m2, 1)} g ${badgeForDiff(dCa_m2/10)}</td><td>${fmt(dP_m2, 1)} g ${badgeForDiff(dP_m2/10)}</td>
+    </tr>
+  `;
+}
+
+function m2_populateSolverSelects() {
+  const kabaList = M2_FEEDS.map((f, i) => ({...f, i})).filter(f => f.group === "kaba");
+  const kesifList = M2_FEEDS.map((f, i) => ({...f, i})).filter(f => f.group === "kesif" || f.group === "karma");
+  document.getElementById("m2_silaj_feed").innerHTML = kabaList.map(f => `<option value="${f.i}" ${f.name.includes("Mısır Silajı, Hamur") ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById("m2_kuru_feed").innerHTML = kabaList.map(f => `<option value="${f.i}" ${f.name.includes("Yonca Kuru Otu, Tam") ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById("m2_enerji_feed").innerHTML = kesifList.map(f => `<option value="${f.i}" ${f.name === "Mısır" ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById("m2_prot_feed").innerHTML = kesifList.map(f => `<option value="${f.i}" ${f.name.includes("SÜT YEMİ, 2.7 Mcal, %19") ? "selected" : ""}>${f.name}</option>`).join("");
+}
+
+function m2_autoBalance() {
+  const ca = parseFloat(document.getElementById("m2_ca").value) || 0;
+  const cad = parseFloat(document.getElementById("m2_cad").value) || 0;
+  const sv = parseFloat(document.getElementById("m2_sv").value) || 0;
+  const sy = parseFloat(document.getElementById("m2_sy").value) || 0;
+  const sp = parseFloat(document.getElementById("m2_sp").value) || 0;
+  const dim = parseFloat(document.getElementById("m2_dim").value) || 0;
+  const dsv4 = 0.4 * sv + 15 * (sv * sy / 100);
+  const dmiFactor = dim > 0 ? (1 - Math.exp(-0.192 * (dim / 7 + 3.67))) : 1;
+  const reqKM = (0.372 * dsv4 + 0.0968 * Math.pow(ca, 0.75)) * dmiFactor;
+  const reqHP = (3.44 * Math.pow(ca, 0.75)) + (sv * (sp / 100) * 1000 / 0.394) + (cad * 350);
+  const reqCa = 0.0405 * ca + sv * 2.922;
+  const reqP = 0.0286 * ca + sv * 1.8;
+
+  let rawM2Kaba = parseFloat(document.getElementById("m2_kaba_pct").value);
+  if (isNaN(rawM2Kaba)) rawM2Kaba = 40;
+  const kabaPctVal = Math.min(45, Math.max(35, rawM2Kaba));
+  if (rawM2Kaba !== kabaPctVal) {
+    document.getElementById("m2_kaba_pct").value = kabaPctVal;
+  }
+  const kabaPct = kabaPctVal / 100;
+  const iSilaj = parseInt(document.getElementById("m2_silaj_feed").value, 10);
+  const iKuru = parseInt(document.getElementById("m2_kuru_feed").value, 10);
+  const iEnerji = parseInt(document.getElementById("m2_enerji_feed").value, 10);
+  const iProt = parseInt(document.getElementById("m2_prot_feed").value, 10);
+  const iDCP = M2_FEEDS.findIndex(x => x.name.includes("Dikalsiyum"));
+  const iKirec = M2_FEEDS.findIndex(x => x.name.includes("Kireç Taşı"));
+
+  const logs = [];
+  M2_FEEDS.forEach(f => f.qty = 0);
+  const fS = M2_FEEDS[iSilaj], fK = M2_FEEDS[iKuru], fE = M2_FEEDS[iEnerji], fP = M2_FEEDS[iProt];
+
+  const targetKabaKM = reqKM * kabaPct;
+  fS.qty = Number(((targetKabaKM * 0.55) / (fS.km / 100)).toFixed(2));
+  fK.qty = Number(((targetKabaKM * 0.45) / (fK.km / 100)).toFixed(2));
+  logs.push(`<strong>1. KM Sabitleme (Kaba Yem):</strong> Hedef KM (${fmt(reqKM, 2)} kg) × %${Math.round(kabaPct*100)} = ${fmt(targetKabaKM, 2)} kg kaba KM → ${fS.name}: <strong>${fS.qty} kg HK</strong>, ${fK.name}: <strong>${fK.qty} kg HK</strong>.`);
+
+  const curKM = fS.qty * (fS.km/100) + fK.qty * (fK.km/100);
+  const remKM = Math.max(0.5, reqKM - curKM);
+  const curHP = (fS.qty * (fS.km/100) * fS.hp * 10) + (fK.qty * (fK.km/100) * fK.hp * 10);
+  const remHP = Math.max(50, reqHP - curHP);
+
+  const a1 = fE.km / 100, b1 = fP.km / 100;
+  const a2 = a1 * fE.hp * 10, b2 = b1 * fP.hp * 10;
+  const det = a1 * b2 - a2 * b1;
+  let qE = 0, qP = 0;
+  if (Math.abs(det) > 0.01) {
+    qE = (remKM * b2 - remHP * b1) / det;
+    qP = (a1 * remHP - a2 * remKM) / det;
+    if (qE < 0) { qE = 0; qP = remKM / b1; }
+    if (qP < 0) { qP = 0; qE = remKM / a1; }
+  } else { qE = remKM / (a1 || 0.88); }
+  fE.qty = Number(qE.toFixed(2));
+  fP.qty = Number(qP.toFixed(2));
+  logs.push(`<strong>2. Kesif Yem (KM & HP) Dengeleme:</strong> Kalan ${fmt(remKM, 2)} kg KM ve ${fmt(remHP, 0)} g HP için → ${fE.name}: <strong>${fE.qty} kg HK</strong>, ${fP.name}: <strong>${fP.qty} kg HK</strong>.`);
+
+  let sumP = 0, sumCa = 0;
+  [fS, fK, fE, fP].forEach(f => { sumP += f.qty * (f.km/100) * f.p * 10; sumCa += f.qty * (f.km/100) * f.ca * 10; });
+  if (iDCP >= 0 && sumP < reqP) {
+    const needP = reqP - sumP;
+    M2_FEEDS[iDCP].qty = Number((needP / (M2_FEEDS[iDCP].km/100 * M2_FEEDS[iDCP].p * 10)).toFixed(3));
+    sumCa += M2_FEEDS[iDCP].qty * (M2_FEEDS[iDCP].km/100) * M2_FEEDS[iDCP].ca * 10;
+    logs.push(`<strong>3a. Fosfor (P) Dengeleme:</strong> Dikalsiyum Fosfat: <strong>${M2_FEEDS[iDCP].qty} kg HK</strong>.`);
+  }
+  if (iKirec >= 0 && sumCa < reqCa) {
+    const needCa = reqCa - sumCa;
+    M2_FEEDS[iKirec].qty = Number((needCa / (M2_FEEDS[iKirec].km/100 * M2_FEEDS[iKirec].ca * 10)).toFixed(3));
+    logs.push(`<strong>3b. Kalsiyum (Ca) Dengeleme:</strong> Kireç Taşı: <strong>${M2_FEEDS[iKirec].qty} kg HK</strong>.`);
+  }
+
+  m2_setFilter("all", document.querySelector(".m2-fbtn"));
+  M2_FEEDS.forEach((f, i) => { const el = document.getElementById(`m2_qty_${i}`); if (el) el.value = f.qty > 0 ? f.qty : ""; });
+  m2_calculate();
+  const logEl = document.getElementById("m2_solver_log");
+  logEl.innerHTML = `<strong>M2 Deneme-Yanılma Çözüm Adımları:</strong><ol>${logs.map(l => `<li>${l}</li>`).join("")}</ol>`;
+  logEl.classList.add("show");
+}
+
+
+m1_populateSolverSelects();
+m1_buildFeedRows();
+m1_calculate();
+m2_populateSolverSelects();
+m2_buildFeedRows();
+m2_calculate();
+
+/* ==================== M3-M6: DİNAMİK NRC / CNCPS MODÜLLERİ ==================== */
+const EXTRA_MODS = {"m3": {"title": "M3: Besi Sığırı Rasyonu (NRC 1996 — 48 Yem, Fiyatsız)", "btnLabel": "Örnek (Demo) Rasyonu Yükle", "note": "Örnek rasyon yalnızca işleyişi göstermek içindir; ihtiyaçları karşılamayabilir.<details style=\"margin-top:8px\"><summary><strong>Hesap yöntemi ve kaynaklar (akademik kontrol için)</strong></summary><p><strong>İhtiyaç:</strong> SBW = 0.96 × CA; NEm = 0.077 × SBW<sup>0.75</sup>; NEg = 0.0557 × SBW<sup>0.75</sup> × CAK<sup>1.097</sup> (orta çerçeveli erkek sığır; EQSBW ≈ SBW varsayımı). ME ihtiyacı = NEm/km + NEg/kg; km ve kg rasyonun ME yoğunluğuna göre km = (1.37·ME − 0.138·ME² + 0.0105·ME³ − 1.12)/ME, kg = (1.42·ME − 0.174·ME² + 0.0122·ME³ − 1.65)/ME eşitlikleriyle hesaplanır (rasyon boşken ME = 2.6 Mcal/kg KM varsayılır).</p><p><strong>Kontrol:</strong> NEm satırı toplam NEm alımının idame ihtiyacını karşılayıp karşılamadığını gösterir. NEg satırı, idame için gereken KM düşüldükten sonra kalan KM × rasyon NEg yoğunluğu ile hesaplanır.</p><p><strong>Yem değerleri:</strong> DE = 0.04409 × TDN; ME = 0.82 × DE; NEm = 1.37·ME − 0.138·ME² + 0.0105·ME³ − 1.12; NEg = 1.42·ME − 0.174·ME² + 0.0122·ME³ − 1.65; NEl = 0.0245 × TDN − 0.12 (Mcal/kg KM). Hazır karma yemlerin (SÜT/BESİ YEMİ, KURU DÖNEM) NE değerleri etiket/analiz değeri olarak bırakılmıştır; kendi yeminizin değerlerini girerek güncelleyiniz.</p><p><strong>Kaynak:</strong> NRC (1996) Nutrient Requirements of Beef Cattle (7th rev. ed.); NRC (2000) Update; Garrett (1980) ME→NE eşitlikleri; Lofgreen &amp; Garrett (1968).</p><p><strong>Doğrulanacak:</strong> KM, HP, Ca ve P ihtiyaç katsayıları ve Ca/P/kaba yem aralıkları ders kaynağıyla karşılaştırılmalıdır.</p></details>", "inputs": [{"id": "ca", "label": "Canlı Ağırlık (CA, kg)", "val": 400, "step": 10}, {"id": "cak", "label": "Günlük CA Artışı (CAK, g/gün)", "val": 1370, "step": 50}, {"id": "temp", "label": "Ortam Sıcaklığı (°C)", "val": 25, "step": 1}], "presets": {"BESİ YEMİ, 2.55 Mcal, %17 HP": 2.308, "BESİ YEMİ, 2.65 Mcal, %15 HP": 2.827, "Mısır Silajı, Hamur olumu": 6.012, "Kireç Taşı": 0.151}, "feeds": [{"group": "kesif", "name": "Arpa", "qty": 0, "km": 89.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 12.0, "rup": 28.0, "hs": 5.0, "adf": 7.0, "ndf": 19.0, "endf": 34.0, "hyag": 2.1, "hkul": 3.0, "ca": 0.06, "p": 0.38}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Kabuklu", "qty": 0, "km": 91.0, "me": 2.061, "tdn": 57.0, "nem": 1.209, "neg": 0.644, "nel": 1.276, "hp": 31.0, "rup": 35.0, "hs": 27.0, "adf": 32.0, "ndf": 44.0, "endf": 37.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.4, "p": 1.03}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Solv.", "qty": 0, "km": 92.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 38.0, "rup": 27.0, "hs": 20.0, "adf": 24.0, "ndf": 36.0, "endf": 23.0, "hyag": 2.5, "hkul": 8.0, "ca": 0.44, "p": 0.97}, {"group": "mineral", "name": "Tuz", "qty": 0, "km": 95.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 90.0, "ca": 0.0, "p": 0.0}, {"group": "kesif", "name": "Buğday", "qty": 0, "km": 89.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 14.0, "rup": 23.0, "hs": 3.0, "adf": 4.0, "ndf": 12.0, "endf": 0.0, "hyag": 2.3, "hkul": 2.0, "ca": 0.05, "p": 0.43}, {"group": "kesif", "name": "Buğday Kepeği", "qty": 0, "km": 89.0, "me": 2.53, "tdn": 70.0, "nem": 1.633, "neg": 1.026, "nel": 1.595, "hp": 17.0, "rup": 28.0, "hs": 11.0, "adf": 13.0, "ndf": 46.0, "endf": 4.0, "hyag": 4.5, "hkul": 7.0, "ca": 0.13, "p": 1.29}, {"group": "kesif", "name": "Çavdar", "qty": 0, "km": 89.0, "me": 2.964, "tdn": 82.0, "nem": 2.002, "neg": 1.348, "nel": 1.889, "hp": 12.0, "rup": 20.0, "hs": 2.0, "adf": 9.0, "ndf": 19.0, "endf": 34.0, "hyag": 1.7, "hkul": 2.0, "ca": 0.07, "p": 0.39}, {"group": "kesif", "name": "Çiğit", "qty": 0, "km": 91.0, "me": 3.434, "tdn": 95.0, "nem": 2.382, "neg": 1.668, "nel": 2.208, "hp": 23.0, "rup": 38.0, "hs": 29.0, "adf": 39.0, "ndf": 47.0, "endf": 100.0, "hyag": 17.8, "hkul": 4.0, "ca": 0.14, "p": 0.64}, {"group": "kesif", "name": "Melas", "qty": 0, "km": 77.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 9.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.2, "hkul": 12.0, "ca": 0.12, "p": 0.03}, {"group": "kesif", "name": "Mısır", "qty": 0, "km": 88.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 9.0, "rup": 58.0, "hs": 2.0, "adf": 3.0, "ndf": 9.0, "endf": 60.0, "hyag": 4.3, "hkul": 2.0, "ca": 0.02, "p": 0.3}, {"group": "kesif", "name": "Mısır Gluten Unu, %60 HP", "qty": 0, "km": 91.0, "me": 3.217, "tdn": 89.0, "nem": 2.209, "neg": 1.524, "nel": 2.06, "hp": 67.0, "rup": 60.0, "hs": 4.0, "adf": 6.0, "ndf": 11.0, "endf": 23.0, "hyag": 2.6, "hkul": 3.0, "ca": 0.06, "p": 0.54}, {"group": "kesif", "name": "Mısır Gluten Yemi", "qty": 0, "km": 90.0, "me": 2.892, "tdn": 80.0, "nem": 1.942, "neg": 1.296, "nel": 1.84, "hp": 22.0, "rup": 25.0, "hs": 9.0, "adf": 12.0, "ndf": 40.0, "endf": 36.0, "hyag": 3.2, "hkul": 7.0, "ca": 0.12, "p": 0.85}, {"group": "kesif", "name": "Mısır Kepeği", "qty": 0, "km": 91.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 0.0, "hs": 10.0, "adf": 17.0, "ndf": 51.0, "endf": 0.0, "hyag": 6.3, "hkul": 3.0, "ca": 0.04, "p": 0.15}, {"group": "kesif", "name": "Pamuk Tohumu Küspesi, %41 Solv.", "qty": 0, "km": 90.0, "me": 2.784, "tdn": 77.0, "nem": 1.851, "neg": 1.218, "nel": 1.767, "hp": 48.0, "rup": 42.0, "hs": 13.0, "adf": 17.0, "ndf": 25.0, "endf": 23.0, "hyag": 1.8, "hkul": 7.0, "ca": 0.22, "p": 1.25}, {"group": "kesif", "name": "SFK %44", "qty": 0, "km": 91.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 49.0, "rup": 35.0, "hs": 6.0, "adf": 10.0, "ndf": 15.0, "endf": 23.0, "hyag": 1.6, "hkul": 7.0, "ca": 0.38, "p": 0.71}, {"group": "kesif", "name": "Pancar Posası, Kuru", "qty": 0, "km": 91.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 11.0, "rup": 44.0, "hs": 21.0, "adf": 21.0, "ndf": 41.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.65, "p": 0.08}, {"group": "kesif", "name": "Soya, Tam Yağlı", "qty": 0, "km": 88.0, "me": 3.362, "tdn": 93.0, "nem": 2.325, "neg": 1.621, "nel": 2.159, "hp": 40.0, "rup": 35.0, "hs": 9.0, "adf": 11.0, "ndf": 15.0, "endf": 100.0, "hyag": 18.8, "hkul": 5.0, "ca": 0.27, "p": 0.64}, {"group": "karma", "name": "SÜT YEMİ, 2.5 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.81, "tdn": 69.0, "nem": 1.7, "neg": 1.15, "nel": 1.57, "hp": 20.8, "rup": 31.0, "hs": 12.5, "adf": 13.7, "ndf": 33.4, "endf": 34.0, "hyag": 3.8, "hkul": 8.2, "ca": 0.38, "p": 0.71}, {"group": "karma", "name": "SÜT YEMİ, 2.6 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.92, "tdn": 70.6, "nem": 1.73, "neg": 1.17, "nel": 1.6, "hp": 21.2, "rup": 28.6, "hs": 10.0, "adf": 11.5, "ndf": 31.5, "endf": 34.0, "hyag": 4.3, "hkul": 8.0, "ca": 1.23, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 70.7, "nem": 1.7, "neg": 1.18, "nel": 1.61, "hp": 21.6, "rup": 28.6, "hs": 9.6, "adf": 10.3, "ndf": 29.1, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %21 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 71.0, "nem": 1.75, "neg": 1.2, "nel": 1.63, "hp": 23.76, "rup": 28.6, "hs": 9.8, "adf": 10.4, "ndf": 28.0, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.81}, {"group": "kesif", "name": "BESİ YEMİ, 2.55 Mcal, %17 HP", "qty": 0, "km": 90.0, "me": 2.83, "tdn": 69.0, "nem": 1.7, "neg": 1.1, "nel": 1.55, "hp": 19.0, "rup": 30.0, "hs": 12.0, "adf": 12.6, "ndf": 34.9, "endf": 30.0, "hyag": 3.4, "hkul": 8.2, "ca": 1.24, "p": 0.87}, {"group": "kesif", "name": "BESİ YEMİ, 2.6 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.85, "tdn": 70.2, "nem": 1.73, "neg": 1.12, "nel": 1.6, "hp": 16.7, "rup": 31.0, "hs": 12.4, "adf": 12.9, "ndf": 34.7, "endf": 30.0, "hyag": 3.1, "hkul": 7.8, "ca": 1.13, "p": 0.83}, {"group": "kesif", "name": "BESİ YEMİ, 2.65 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.95, "tdn": 71.8, "nem": 1.76, "neg": 1.16, "nel": 1.6, "hp": 16.7, "rup": 30.0, "hs": 8.5, "adf": 9.7, "ndf": 31.3, "endf": 30.0, "hyag": 3.4, "hkul": 7.7, "ca": 1.17, "p": 0.77}, {"group": "kesif", "name": "BESİ YEMİ, 2.75 Mcal, %15.5 HP", "qty": 0, "km": 90.0, "me": 3.04, "tdn": 72.9, "nem": 1.77, "neg": 1.19, "nel": 1.66, "hp": 17.22, "rup": 31.0, "hs": 7.8, "adf": 9.2, "ndf": 30.1, "endf": 30.0, "hyag": 4.4, "hkul": 7.0, "ca": 1.12, "p": 0.71}, {"group": "kaba", "name": "Arpa Samanı", "qty": 0, "km": 90.0, "me": 1.554, "tdn": 43.0, "nem": 0.715, "neg": 0.182, "nel": 0.934, "hp": 4.0, "rup": 70.0, "hs": 42.0, "adf": 52.0, "ndf": 78.0, "endf": 100.0, "hyag": 1.9, "hkul": 7.0, "ca": 0.33, "p": 0.08}, {"group": "kaba", "name": "Arpa Silajı", "qty": 0, "km": 35.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 22.0, "hs": 34.0, "adf": 37.0, "ndf": 58.0, "endf": 61.0, "hyag": 3.0, "hkul": 9.0, "ca": 0.46, "p": 0.3}, {"group": "kaba", "name": "Tritikale Silajı", "qty": 0, "km": 34.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 14.0, "rup": 0.0, "hs": 30.0, "adf": 39.0, "ndf": 56.0, "endf": 61.0, "hyag": 3.6, "hkul": 0.0, "ca": 0.58, "p": 0.34}, {"group": "kaba", "name": "Yonca Kuru Otu, Orta Çiçeklenme", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 17.0, "rup": 23.0, "hs": 30.0, "adf": 36.0, "ndf": 47.0, "endf": 92.0, "hyag": 2.3, "hkul": 9.0, "ca": 1.4, "p": 0.24}, {"group": "kaba", "name": "Yonca Kuru Otu, Tam Çiçeklenme", "qty": 0, "km": 88.0, "me": 1.952, "tdn": 54.0, "nem": 1.107, "neg": 0.55, "nel": 1.203, "hp": 16.0, "rup": 25.0, "hs": 34.0, "adf": 40.0, "ndf": 52.0, "endf": 92.0, "hyag": 2.0, "hkul": 8.0, "ca": 1.2, "p": 0.23}, {"group": "kaba", "name": "Yonca, Silaj", "qty": 0, "km": 30.0, "me": 1.988, "tdn": 55.0, "nem": 1.141, "neg": 0.581, "nel": 1.228, "hp": 18.0, "rup": 19.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Soldurulmuş Silaj", "qty": 0, "km": 39.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 22.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Yeşil", "qty": 0, "km": 24.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 19.0, "rup": 18.0, "hs": 27.0, "adf": 34.0, "ndf": 46.0, "endf": 41.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.35, "p": 0.27}, {"group": "kaba", "name": "Yulaf Silajı", "qty": 0, "km": 35.0, "me": 2.169, "tdn": 60.0, "nem": 1.309, "neg": 0.736, "nel": 1.35, "hp": 12.0, "rup": 21.0, "hs": 31.0, "adf": 39.0, "ndf": 59.0, "endf": 61.0, "hyag": 3.2, "hkul": 10.0, "ca": 0.34, "p": 0.3}, {"group": "kaba", "name": "Buğday Hasılı, Yeşil", "qty": 0, "km": 21.0, "me": 2.567, "tdn": 71.0, "nem": 1.665, "neg": 1.055, "nel": 1.619, "hp": 20.0, "rup": 16.0, "hs": 18.0, "adf": 30.0, "ndf": 50.0, "endf": 41.0, "hyag": 4.0, "hkul": 13.0, "ca": 0.35, "p": 0.36}, {"group": "kaba", "name": "Buğday Samanı", "qty": 0, "km": 91.0, "me": 1.518, "tdn": 42.0, "nem": 0.678, "neg": 0.147, "nel": 0.909, "hp": 3.0, "rup": 60.0, "hs": 43.0, "adf": 58.0, "ndf": 81.0, "endf": 98.0, "hyag": 1.8, "hkul": 8.0, "ca": 0.16, "p": 0.05}, {"group": "kaba", "name": "Buğday Silajı", "qty": 0, "km": 33.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 21.0, "hs": 28.0, "adf": 37.0, "ndf": 62.0, "endf": 61.0, "hyag": 3.2, "hkul": 8.0, "ca": 0.4, "p": 0.28}, {"group": "kaba", "name": "Çayır Kuru Otu", "qty": 0, "km": 88.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 10.0, "rup": 30.0, "hs": 33.0, "adf": 41.0, "ndf": 63.0, "endf": 98.0, "hyag": 3.0, "hkul": 6.0, "ca": 0.6, "p": 0.21}, {"group": "kaba", "name": "Çayır Otu Silajı", "qty": 0, "km": 30.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 11.0, "rup": 24.0, "hs": 32.0, "adf": 39.0, "ndf": 60.0, "endf": 61.0, "hyag": 3.4, "hkul": 8.0, "ca": 0.7, "p": 0.24}, {"group": "kaba", "name": "Fiğ Kuru Otu", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 14.0, "hs": 30.0, "adf": 33.0, "ndf": 48.0, "endf": 92.0, "hyag": 1.8, "hkul": 8.0, "ca": 1.25, "p": 0.34}, {"group": "kaba", "name": "Mısır Hasılı, Kurutulmuş", "qty": 0, "km": 80.0, "me": 2.422, "tdn": 67.0, "nem": 1.538, "neg": 0.942, "nel": 1.522, "hp": 9.0, "rup": 45.0, "hs": 25.0, "adf": 29.0, "ndf": 48.0, "endf": 100.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.5, "p": 0.25}, {"group": "kaba", "name": "Mısır Silajı, Hamur olumu", "qty": 0, "km": 34.0, "me": 2.603, "tdn": 72.0, "nem": 1.696, "neg": 1.082, "nel": 1.644, "hp": 8.0, "rup": 28.0, "hs": 21.0, "adf": 27.0, "ndf": 46.0, "endf": 70.0, "hyag": 3.1, "hkul": 5.0, "ca": 0.28, "p": 0.23}, {"group": "kaba", "name": "Mısır Silajı, süt olumu", "qty": 0, "km": 26.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 8.0, "rup": 18.0, "hs": 26.0, "adf": 32.0, "ndf": 54.0, "endf": 60.0, "hyag": 2.8, "hkul": 6.0, "ca": 0.4, "p": 0.27}, {"group": "kaba", "name": "Mısır Sapı", "qty": 0, "km": 80.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 5.0, "rup": 30.0, "hs": 35.0, "adf": 44.0, "ndf": 70.0, "endf": 100.0, "hyag": 1.3, "hkul": 7.0, "ca": 0.35, "p": 0.19}, {"group": "kaba", "name": "Pancar Posası, Yaş", "qty": 0, "km": 17.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 35.0, "hs": 20.0, "adf": 23.0, "ndf": 48.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.68, "p": 0.08}, {"group": "kaba", "name": "Bira Posası, Yaş", "qty": 0, "km": 23.0, "me": 3.073, "tdn": 85.0, "nem": 2.092, "neg": 1.425, "nel": 1.962, "hp": 26.0, "rup": 52.0, "hs": 13.0, "adf": 21.0, "ndf": 44.0, "endf": 18.0, "hyag": 7.6, "hkul": 4.0, "ca": 0.29, "p": 0.61}, {"group": "mineral", "name": "Dikalsiyum Fosfat", "qty": 0, "km": 96.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 94.0, "ca": 22.0, "p": 18.65}, {"group": "mineral", "name": "Kireç Taşı", "qty": 0, "km": 98.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 98.0, "ca": 34.0, "p": 0.02}]}, "m4": {"title": "M4: Düve Rasyonu (NRC 2001 / NASEM 2021 — 48 Yem, Fiyatsız)", "btnLabel": "Örnek (Demo) Rasyonu Yükle", "note": "Örnek rasyon yalnızca işleyişi göstermek içindir; ihtiyaçları karşılamayabilir.<details style=\"margin-top:8px\"><summary><strong>Hesap yöntemi ve kaynaklar (akademik kontrol için)</strong></summary><p><strong>İhtiyaç (mevcut katsayılar):</strong> NEm = 0.086 × CA<sup>0.75</sup>; NEg = 0.051 × CA<sup>0.75</sup> × CAK<sup>1.097</sup>. ME ihtiyacı = NEm/km + NEg/kg (M3 ile aynı ME yoğunluğuna bağlı verimler).</p><p><strong>Kontrol:</strong> M3 ile aynı idame/gelişme KM paylaştırma yöntemi.</p><p><strong>Yem değerleri:</strong> DE = 0.04409 × TDN; ME = 0.82 × DE; NEm = 1.37·ME − 0.138·ME² + 0.0105·ME³ − 1.12; NEg = 1.42·ME − 0.174·ME² + 0.0122·ME³ − 1.65; NEl = 0.0245 × TDN − 0.12 (Mcal/kg KM). Hazır karma yemlerin (SÜT/BESİ YEMİ, KURU DÖNEM) NE değerleri etiket/analiz değeri olarak bırakılmıştır; kendi yeminizin değerlerini girerek güncelleyiniz.</p><p><strong>Doğrulanacak:</strong> Düve idame ve gelişme katsayıları (0.086 / 0.051) ile KM, HP, Ca, P ihtiyaçları kaynak tablolardan teyit edilmelidir. NASEM (2021) düve idamesini ME bazında verir; güncel sürüm için ilgili bölüm esas alınmalıdır.</p></details>", "inputs": [{"id": "ca", "label": "Canlı Ağırlık (CA, kg)", "val": 350, "step": 10}, {"id": "cak", "label": "Günlük CA Artışı (CAK, g/gün)", "val": 800, "step": 50}, {"id": "temp", "label": "Ortam Sıcaklığı (°C)", "val": 30, "step": 1}], "presets": {"Arpa": 1.208, "Buğday Kepeği": 2.562, "Pamuk Tohumu Küspesi, %41 Solv.": 0.22, "Yonca Kuru Otu, Tam Çiçeklenme": 2.334, "Buğday Samanı": 3.846, "Kireç Taşı": 0.152}, "feeds": [{"group": "kesif", "name": "Arpa", "qty": 0, "km": 89.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 12.0, "rup": 28.0, "hs": 5.0, "adf": 7.0, "ndf": 19.0, "endf": 34.0, "hyag": 2.1, "hkul": 3.0, "ca": 0.06, "p": 0.38}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Kabuklu", "qty": 0, "km": 91.0, "me": 2.061, "tdn": 57.0, "nem": 1.209, "neg": 0.644, "nel": 1.276, "hp": 31.0, "rup": 35.0, "hs": 27.0, "adf": 32.0, "ndf": 44.0, "endf": 37.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.4, "p": 1.03}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Solv.", "qty": 0, "km": 92.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 38.0, "rup": 27.0, "hs": 20.0, "adf": 24.0, "ndf": 36.0, "endf": 23.0, "hyag": 2.5, "hkul": 8.0, "ca": 0.44, "p": 0.97}, {"group": "mineral", "name": "Tuz", "qty": 0, "km": 95.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 90.0, "ca": 0.0, "p": 0.0}, {"group": "kesif", "name": "Buğday", "qty": 0, "km": 89.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 14.0, "rup": 23.0, "hs": 3.0, "adf": 4.0, "ndf": 12.0, "endf": 0.0, "hyag": 2.3, "hkul": 2.0, "ca": 0.05, "p": 0.43}, {"group": "kesif", "name": "Buğday Kepeği", "qty": 0, "km": 89.0, "me": 2.53, "tdn": 70.0, "nem": 1.633, "neg": 1.026, "nel": 1.595, "hp": 17.0, "rup": 28.0, "hs": 11.0, "adf": 13.0, "ndf": 46.0, "endf": 4.0, "hyag": 4.5, "hkul": 7.0, "ca": 0.13, "p": 1.29}, {"group": "kesif", "name": "Çavdar", "qty": 0, "km": 89.0, "me": 2.964, "tdn": 82.0, "nem": 2.002, "neg": 1.348, "nel": 1.889, "hp": 12.0, "rup": 20.0, "hs": 2.0, "adf": 9.0, "ndf": 19.0, "endf": 34.0, "hyag": 1.7, "hkul": 2.0, "ca": 0.07, "p": 0.39}, {"group": "kesif", "name": "Çiğit", "qty": 0, "km": 91.0, "me": 3.434, "tdn": 95.0, "nem": 2.382, "neg": 1.668, "nel": 2.208, "hp": 23.0, "rup": 38.0, "hs": 29.0, "adf": 39.0, "ndf": 47.0, "endf": 100.0, "hyag": 17.8, "hkul": 4.0, "ca": 0.14, "p": 0.64}, {"group": "kesif", "name": "Melas", "qty": 0, "km": 77.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 9.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.2, "hkul": 12.0, "ca": 0.12, "p": 0.03}, {"group": "kesif", "name": "Mısır", "qty": 0, "km": 88.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 9.0, "rup": 58.0, "hs": 2.0, "adf": 3.0, "ndf": 9.0, "endf": 60.0, "hyag": 4.3, "hkul": 2.0, "ca": 0.02, "p": 0.3}, {"group": "kesif", "name": "Mısır Gluten Unu, %60 HP", "qty": 0, "km": 91.0, "me": 3.217, "tdn": 89.0, "nem": 2.209, "neg": 1.524, "nel": 2.06, "hp": 67.0, "rup": 60.0, "hs": 4.0, "adf": 6.0, "ndf": 11.0, "endf": 23.0, "hyag": 2.6, "hkul": 3.0, "ca": 0.06, "p": 0.54}, {"group": "kesif", "name": "Mısır Gluten Yemi", "qty": 0, "km": 90.0, "me": 2.892, "tdn": 80.0, "nem": 1.942, "neg": 1.296, "nel": 1.84, "hp": 22.0, "rup": 25.0, "hs": 9.0, "adf": 12.0, "ndf": 40.0, "endf": 36.0, "hyag": 3.2, "hkul": 7.0, "ca": 0.12, "p": 0.85}, {"group": "kesif", "name": "Mısır Kepeği", "qty": 0, "km": 91.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 0.0, "hs": 10.0, "adf": 17.0, "ndf": 51.0, "endf": 0.0, "hyag": 6.3, "hkul": 3.0, "ca": 0.04, "p": 0.15}, {"group": "kesif", "name": "Pamuk Tohumu Küspesi, %41 Solv.", "qty": 0, "km": 90.0, "me": 2.784, "tdn": 77.0, "nem": 1.851, "neg": 1.218, "nel": 1.767, "hp": 48.0, "rup": 42.0, "hs": 13.0, "adf": 17.0, "ndf": 25.0, "endf": 23.0, "hyag": 1.8, "hkul": 7.0, "ca": 0.22, "p": 1.25}, {"group": "kesif", "name": "SFK %44", "qty": 0, "km": 91.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 49.0, "rup": 35.0, "hs": 6.0, "adf": 10.0, "ndf": 15.0, "endf": 23.0, "hyag": 1.6, "hkul": 7.0, "ca": 0.38, "p": 0.71}, {"group": "kesif", "name": "Pancar Posası, Kuru", "qty": 0, "km": 91.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 11.0, "rup": 44.0, "hs": 21.0, "adf": 21.0, "ndf": 41.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.65, "p": 0.08}, {"group": "kesif", "name": "Soya, Tam Yağlı", "qty": 0, "km": 88.0, "me": 3.362, "tdn": 93.0, "nem": 2.325, "neg": 1.621, "nel": 2.159, "hp": 40.0, "rup": 35.0, "hs": 9.0, "adf": 11.0, "ndf": 15.0, "endf": 100.0, "hyag": 18.8, "hkul": 5.0, "ca": 0.27, "p": 0.64}, {"group": "karma", "name": "SÜT YEMİ, 2.5 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.81, "tdn": 69.0, "nem": 1.7, "neg": 1.15, "nel": 1.57, "hp": 20.8, "rup": 31.0, "hs": 12.5, "adf": 13.7, "ndf": 33.4, "endf": 34.0, "hyag": 3.8, "hkul": 8.2, "ca": 0.38, "p": 0.71}, {"group": "karma", "name": "SÜT YEMİ, 2.6 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.92, "tdn": 70.6, "nem": 1.73, "neg": 1.17, "nel": 1.6, "hp": 21.2, "rup": 28.6, "hs": 10.0, "adf": 11.5, "ndf": 31.5, "endf": 34.0, "hyag": 4.3, "hkul": 8.0, "ca": 1.23, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 70.7, "nem": 1.7, "neg": 1.18, "nel": 1.61, "hp": 21.6, "rup": 28.6, "hs": 9.6, "adf": 10.3, "ndf": 29.1, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %21 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 71.0, "nem": 1.75, "neg": 1.2, "nel": 1.63, "hp": 23.76, "rup": 28.6, "hs": 9.8, "adf": 10.4, "ndf": 28.0, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.81}, {"group": "kesif", "name": "BESİ YEMİ, 2.55 Mcal, %17 HP", "qty": 0, "km": 90.0, "me": 2.83, "tdn": 69.0, "nem": 1.7, "neg": 1.1, "nel": 1.55, "hp": 19.0, "rup": 30.0, "hs": 12.0, "adf": 12.6, "ndf": 34.9, "endf": 30.0, "hyag": 3.4, "hkul": 8.2, "ca": 1.24, "p": 0.87}, {"group": "kesif", "name": "BESİ YEMİ, 2.6 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.85, "tdn": 70.2, "nem": 1.73, "neg": 1.12, "nel": 1.6, "hp": 16.7, "rup": 31.0, "hs": 12.4, "adf": 12.9, "ndf": 34.7, "endf": 30.0, "hyag": 3.1, "hkul": 7.8, "ca": 1.13, "p": 0.83}, {"group": "kesif", "name": "BESİ YEMİ, 2.65 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.95, "tdn": 71.8, "nem": 1.76, "neg": 1.16, "nel": 1.6, "hp": 16.7, "rup": 30.0, "hs": 8.5, "adf": 9.7, "ndf": 31.3, "endf": 30.0, "hyag": 3.4, "hkul": 7.7, "ca": 1.17, "p": 0.77}, {"group": "kesif", "name": "BESİ YEMİ, 2.75 Mcal, %15.5 HP", "qty": 0, "km": 90.0, "me": 3.04, "tdn": 72.9, "nem": 1.77, "neg": 1.19, "nel": 1.66, "hp": 17.22, "rup": 31.0, "hs": 7.8, "adf": 9.2, "ndf": 30.1, "endf": 30.0, "hyag": 4.4, "hkul": 7.0, "ca": 1.12, "p": 0.71}, {"group": "kaba", "name": "Arpa Samanı", "qty": 0, "km": 90.0, "me": 1.554, "tdn": 43.0, "nem": 0.715, "neg": 0.182, "nel": 0.934, "hp": 4.0, "rup": 70.0, "hs": 42.0, "adf": 52.0, "ndf": 78.0, "endf": 100.0, "hyag": 1.9, "hkul": 7.0, "ca": 0.33, "p": 0.08}, {"group": "kaba", "name": "Arpa Silajı", "qty": 0, "km": 35.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 22.0, "hs": 34.0, "adf": 37.0, "ndf": 58.0, "endf": 61.0, "hyag": 3.0, "hkul": 9.0, "ca": 0.46, "p": 0.3}, {"group": "kaba", "name": "Tritikale Silajı", "qty": 0, "km": 34.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 14.0, "rup": 0.0, "hs": 30.0, "adf": 39.0, "ndf": 56.0, "endf": 61.0, "hyag": 3.6, "hkul": 0.0, "ca": 0.58, "p": 0.34}, {"group": "kaba", "name": "Yonca Kuru Otu, Orta Çiçeklenme", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 17.0, "rup": 23.0, "hs": 30.0, "adf": 36.0, "ndf": 47.0, "endf": 92.0, "hyag": 2.3, "hkul": 9.0, "ca": 1.4, "p": 0.24}, {"group": "kaba", "name": "Yonca Kuru Otu, Tam Çiçeklenme", "qty": 0, "km": 88.0, "me": 1.952, "tdn": 54.0, "nem": 1.107, "neg": 0.55, "nel": 1.203, "hp": 16.0, "rup": 25.0, "hs": 34.0, "adf": 40.0, "ndf": 52.0, "endf": 92.0, "hyag": 2.0, "hkul": 8.0, "ca": 1.2, "p": 0.23}, {"group": "kaba", "name": "Yonca, Silaj", "qty": 0, "km": 30.0, "me": 1.988, "tdn": 55.0, "nem": 1.141, "neg": 0.581, "nel": 1.228, "hp": 18.0, "rup": 19.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Soldurulmuş Silaj", "qty": 0, "km": 39.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 22.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Yeşil", "qty": 0, "km": 24.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 19.0, "rup": 18.0, "hs": 27.0, "adf": 34.0, "ndf": 46.0, "endf": 41.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.35, "p": 0.27}, {"group": "kaba", "name": "Yulaf Silajı", "qty": 0, "km": 35.0, "me": 2.169, "tdn": 60.0, "nem": 1.309, "neg": 0.736, "nel": 1.35, "hp": 12.0, "rup": 21.0, "hs": 31.0, "adf": 39.0, "ndf": 59.0, "endf": 61.0, "hyag": 3.2, "hkul": 10.0, "ca": 0.34, "p": 0.3}, {"group": "kaba", "name": "Buğday Hasılı, Yeşil", "qty": 0, "km": 21.0, "me": 2.567, "tdn": 71.0, "nem": 1.665, "neg": 1.055, "nel": 1.619, "hp": 20.0, "rup": 16.0, "hs": 18.0, "adf": 30.0, "ndf": 50.0, "endf": 41.0, "hyag": 4.0, "hkul": 13.0, "ca": 0.35, "p": 0.36}, {"group": "kaba", "name": "Buğday Samanı", "qty": 0, "km": 91.0, "me": 1.518, "tdn": 42.0, "nem": 0.678, "neg": 0.147, "nel": 0.909, "hp": 3.0, "rup": 60.0, "hs": 43.0, "adf": 58.0, "ndf": 81.0, "endf": 98.0, "hyag": 1.8, "hkul": 8.0, "ca": 0.16, "p": 0.05}, {"group": "kaba", "name": "Buğday Silajı", "qty": 0, "km": 33.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 21.0, "hs": 28.0, "adf": 37.0, "ndf": 62.0, "endf": 61.0, "hyag": 3.2, "hkul": 8.0, "ca": 0.4, "p": 0.28}, {"group": "kaba", "name": "Çayır Kuru Otu", "qty": 0, "km": 88.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 10.0, "rup": 30.0, "hs": 33.0, "adf": 41.0, "ndf": 63.0, "endf": 98.0, "hyag": 3.0, "hkul": 6.0, "ca": 0.6, "p": 0.21}, {"group": "kaba", "name": "Çayır Otu Silajı", "qty": 0, "km": 30.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 11.0, "rup": 24.0, "hs": 32.0, "adf": 39.0, "ndf": 60.0, "endf": 61.0, "hyag": 3.4, "hkul": 8.0, "ca": 0.7, "p": 0.24}, {"group": "kaba", "name": "Fiğ Kuru Otu", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 14.0, "hs": 30.0, "adf": 33.0, "ndf": 48.0, "endf": 92.0, "hyag": 1.8, "hkul": 8.0, "ca": 1.25, "p": 0.34}, {"group": "kaba", "name": "Mısır Hasılı, Kurutulmuş", "qty": 0, "km": 80.0, "me": 2.422, "tdn": 67.0, "nem": 1.538, "neg": 0.942, "nel": 1.522, "hp": 9.0, "rup": 45.0, "hs": 25.0, "adf": 29.0, "ndf": 48.0, "endf": 100.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.5, "p": 0.25}, {"group": "kaba", "name": "Mısır Silajı, Hamur olumu", "qty": 0, "km": 34.0, "me": 2.603, "tdn": 72.0, "nem": 1.696, "neg": 1.082, "nel": 1.644, "hp": 8.0, "rup": 28.0, "hs": 21.0, "adf": 27.0, "ndf": 46.0, "endf": 70.0, "hyag": 3.1, "hkul": 5.0, "ca": 0.28, "p": 0.23}, {"group": "kaba", "name": "Mısır Silajı, süt olumu", "qty": 0, "km": 26.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 8.0, "rup": 18.0, "hs": 26.0, "adf": 32.0, "ndf": 54.0, "endf": 60.0, "hyag": 2.8, "hkul": 6.0, "ca": 0.4, "p": 0.27}, {"group": "kaba", "name": "Mısır Sapı", "qty": 0, "km": 80.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 5.0, "rup": 30.0, "hs": 35.0, "adf": 44.0, "ndf": 70.0, "endf": 100.0, "hyag": 1.3, "hkul": 7.0, "ca": 0.35, "p": 0.19}, {"group": "kaba", "name": "Pancar Posası, Yaş", "qty": 0, "km": 17.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 35.0, "hs": 20.0, "adf": 23.0, "ndf": 48.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.68, "p": 0.08}, {"group": "kaba", "name": "Bira Posası, Yaş", "qty": 0, "km": 23.0, "me": 3.073, "tdn": 85.0, "nem": 2.092, "neg": 1.425, "nel": 1.962, "hp": 26.0, "rup": 52.0, "hs": 13.0, "adf": 21.0, "ndf": 44.0, "endf": 18.0, "hyag": 7.6, "hkul": 4.0, "ca": 0.29, "p": 0.61}, {"group": "mineral", "name": "Dikalsiyum Fosfat", "qty": 0, "km": 96.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 94.0, "ca": 22.0, "p": 18.65}, {"group": "mineral", "name": "Kireç Taşı", "qty": 0, "km": 98.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 98.0, "ca": 34.0, "p": 0.02}]}, "m5": {"title": "M5: Kuru Dönem İneği Rasyonu (NRC 2001 — 48 Yem, Fiyatsız)", "btnLabel": "Örnek (Demo) Rasyonu Yükle", "note": "Örnek rasyon yalnızca işleyişi göstermek içindir; ihtiyaçları karşılamayabilir.<details style=\"margin-top:8px\"><summary><strong>Hesap yöntemi ve kaynaklar (akademik kontrol için)</strong></summary><p><strong>İhtiyaç:</strong> İdame NEl = 0.08 × CA<sup>0.75</sup>. Gebelik NEl = [(0.00318 × G − 0.0352) × (BDA/45)] / 0.218 (G = gebelik günü, 190–279; G &lt; 190 ise 0). ME ihtiyacı = toplam NEl / 0.64.</p><p><strong>Yem değerleri:</strong> DE = 0.04409 × TDN; ME = 0.82 × DE; NEm = 1.37·ME − 0.138·ME² + 0.0105·ME³ − 1.12; NEg = 1.42·ME − 0.174·ME² + 0.0122·ME³ − 1.65; NEl = 0.0245 × TDN − 0.12 (Mcal/kg KM). Hazır karma yemlerin (SÜT/BESİ YEMİ, KURU DÖNEM) NE değerleri etiket/analiz değeri olarak bırakılmıştır; kendi yeminizin değerlerini girerek güncelleyiniz.</p><p><strong>Kaynak:</strong> NRC (2001) Nutrient Requirements of Dairy Cattle (7th rev. ed.), Bölüm 2.</p><p><strong>Doğrulanacak:</strong> KM, HP, Ca, P ihtiyaç katsayıları ve kaba yem oranı hedefi (%55–85); NASEM (2021) kuru dönem modeli gebelik ihtiyacını farklı hesaplar.</p></details>", "inputs": [{"id": "ca", "label": "Canlı Ağırlık (CA, kg)", "val": 450, "step": 10}, {"id": "gun", "label": "Gebelik Günü (G)", "val": 260, "step": 1}, {"id": "bda", "label": "Buzağı Doğum Ağırlığı (BDA, kg)", "val": 42, "step": 1}, {"id": "temp", "label": "Ortam Sıcaklığı (°C)", "val": 25, "step": 1}], "presets": {"Buğday Kepeği": 0.669, "KURU DÖNEM": 4.545, "Buğday Samanı": 3.369, "Kireç Taşı": 0.003}, "feeds": [{"group": "kesif", "name": "Arpa", "qty": 0, "km": 89.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 12.0, "rup": 28.0, "hs": 5.0, "adf": 7.0, "ndf": 19.0, "endf": 34.0, "hyag": 2.1, "hkul": 3.0, "ca": 0.06, "p": 0.38}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Kabuklu", "qty": 0, "km": 91.0, "me": 2.061, "tdn": 57.0, "nem": 1.209, "neg": 0.644, "nel": 1.276, "hp": 31.0, "rup": 35.0, "hs": 27.0, "adf": 32.0, "ndf": 44.0, "endf": 37.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.4, "p": 1.03}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Solv.", "qty": 0, "km": 92.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 38.0, "rup": 27.0, "hs": 20.0, "adf": 24.0, "ndf": 36.0, "endf": 23.0, "hyag": 2.5, "hkul": 8.0, "ca": 0.44, "p": 0.97}, {"group": "mineral", "name": "Tuz", "qty": 0, "km": 95.0, "me": 0.0, "tdn": 0.0, "nem": 0, "neg": 0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 90.0, "ca": 0.0, "p": 0.0}, {"group": "kesif", "name": "Buğday", "qty": 0, "km": 89.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 14.0, "rup": 23.0, "hs": 3.0, "adf": 4.0, "ndf": 12.0, "endf": 0.0, "hyag": 2.3, "hkul": 2.0, "ca": 0.05, "p": 0.43}, {"group": "kesif", "name": "Buğday Kepeği", "qty": 0, "km": 89.0, "me": 2.53, "tdn": 70.0, "nem": 1.633, "neg": 1.026, "nel": 1.595, "hp": 17.0, "rup": 28.0, "hs": 11.0, "adf": 13.0, "ndf": 46.0, "endf": 4.0, "hyag": 4.5, "hkul": 7.0, "ca": 0.13, "p": 1.29}, {"group": "kesif", "name": "Çavdar", "qty": 0, "km": 89.0, "me": 2.964, "tdn": 82.0, "nem": 2.002, "neg": 1.348, "nel": 1.889, "hp": 12.0, "rup": 20.0, "hs": 2.0, "adf": 9.0, "ndf": 19.0, "endf": 34.0, "hyag": 1.7, "hkul": 2.0, "ca": 0.07, "p": 0.39}, {"group": "kesif", "name": "Çiğit", "qty": 0, "km": 91.0, "me": 3.434, "tdn": 95.0, "nem": 2.382, "neg": 1.668, "nel": 2.208, "hp": 23.0, "rup": 38.0, "hs": 29.0, "adf": 39.0, "ndf": 47.0, "endf": 100.0, "hyag": 17.8, "hkul": 4.0, "ca": 0.14, "p": 0.64}, {"group": "kesif", "name": "Melas", "qty": 0, "km": 77.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 9.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.2, "hkul": 12.0, "ca": 0.12, "p": 0.03}, {"group": "kesif", "name": "Mısır", "qty": 0, "km": 88.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 9.0, "rup": 58.0, "hs": 2.0, "adf": 3.0, "ndf": 9.0, "endf": 60.0, "hyag": 4.3, "hkul": 2.0, "ca": 0.02, "p": 0.3}, {"group": "kesif", "name": "Mısır Gluten Unu, %60 HP", "qty": 0, "km": 91.0, "me": 3.217, "tdn": 89.0, "nem": 2.209, "neg": 1.524, "nel": 2.06, "hp": 67.0, "rup": 60.0, "hs": 4.0, "adf": 6.0, "ndf": 11.0, "endf": 23.0, "hyag": 2.6, "hkul": 3.0, "ca": 0.06, "p": 0.54}, {"group": "kesif", "name": "Mısır Gluten Yemi", "qty": 0, "km": 90.0, "me": 2.892, "tdn": 80.0, "nem": 1.942, "neg": 1.296, "nel": 1.84, "hp": 22.0, "rup": 25.0, "hs": 9.0, "adf": 12.0, "ndf": 40.0, "endf": 36.0, "hyag": 3.2, "hkul": 7.0, "ca": 0.12, "p": 0.85}, {"group": "kesif", "name": "Mısır Kepeği", "qty": 0, "km": 91.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 0.0, "hs": 10.0, "adf": 17.0, "ndf": 51.0, "endf": 0.0, "hyag": 6.3, "hkul": 3.0, "ca": 0.04, "p": 0.15}, {"group": "kesif", "name": "Pamuk Tohumu Küspesi, %41 Solv.", "qty": 0, "km": 90.0, "me": 2.784, "tdn": 77.0, "nem": 1.851, "neg": 1.218, "nel": 1.767, "hp": 48.0, "rup": 42.0, "hs": 13.0, "adf": 17.0, "ndf": 25.0, "endf": 23.0, "hyag": 1.8, "hkul": 7.0, "ca": 0.22, "p": 1.25}, {"group": "kesif", "name": "SFK %44", "qty": 0, "km": 91.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 49.0, "rup": 35.0, "hs": 6.0, "adf": 10.0, "ndf": 15.0, "endf": 23.0, "hyag": 1.6, "hkul": 7.0, "ca": 0.38, "p": 0.71}, {"group": "kesif", "name": "Pancar Posası, Kuru", "qty": 0, "km": 91.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 11.0, "rup": 44.0, "hs": 21.0, "adf": 21.0, "ndf": 41.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.65, "p": 0.08}, {"group": "karma", "name": "KURU DÖNEM", "qty": 0, "km": 88.0, "me": 2.93, "tdn": 71.0, "nem": 1.7, "neg": 1.15, "nel": 1.5, "hp": 19.5, "rup": 28.0, "hs": 13.0, "adf": 12.9, "ndf": 31.6, "endf": 30.0, "hyag": 3.8, "hkul": 7.4, "ca": 0.68, "p": 0.83}, {"group": "karma", "name": "SÜT YEMİ, 2.5 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.81, "tdn": 69.0, "nem": 1.7, "neg": 1.15, "nel": 1.57, "hp": 20.8, "rup": 31.0, "hs": 12.5, "adf": 13.7, "ndf": 33.4, "endf": 34.0, "hyag": 3.8, "hkul": 8.2, "ca": 0.38, "p": 0.71}, {"group": "karma", "name": "SÜT YEMİ, 2.6 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.92, "tdn": 70.6, "nem": 1.73, "neg": 1.17, "nel": 1.6, "hp": 21.2, "rup": 28.6, "hs": 10.0, "adf": 11.5, "ndf": 31.5, "endf": 34.0, "hyag": 4.3, "hkul": 8.0, "ca": 1.23, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 70.7, "nem": 1.7, "neg": 1.18, "nel": 1.61, "hp": 21.6, "rup": 28.6, "hs": 9.6, "adf": 10.3, "ndf": 29.1, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %21 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 71.0, "nem": 1.75, "neg": 1.2, "nel": 1.63, "hp": 23.76, "rup": 28.6, "hs": 9.8, "adf": 10.4, "ndf": 28.0, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.81}, {"group": "kesif", "name": "BESİ YEMİ, 2.55 Mcal, %17 HP", "qty": 0, "km": 90.0, "me": 2.83, "tdn": 69.0, "nem": 1.7, "neg": 1.1, "nel": 1.55, "hp": 19.0, "rup": 30.0, "hs": 12.0, "adf": 12.6, "ndf": 34.9, "endf": 30.0, "hyag": 3.4, "hkul": 8.2, "ca": 1.24, "p": 0.87}, {"group": "kesif", "name": "BESİ YEMİ, 2.6 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.85, "tdn": 70.2, "nem": 1.73, "neg": 1.12, "nel": 1.6, "hp": 16.7, "rup": 31.0, "hs": 12.4, "adf": 12.9, "ndf": 34.7, "endf": 30.0, "hyag": 3.1, "hkul": 7.8, "ca": 1.13, "p": 0.83}, {"group": "kesif", "name": "BESİ YEMİ, 2.65 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.95, "tdn": 71.8, "nem": 1.76, "neg": 1.16, "nel": 1.6, "hp": 16.7, "rup": 30.0, "hs": 8.5, "adf": 9.7, "ndf": 31.3, "endf": 30.0, "hyag": 3.4, "hkul": 7.7, "ca": 1.17, "p": 0.77}, {"group": "kesif", "name": "BESİ YEMİ, 2.75 Mcal, %15.5 HP", "qty": 0, "km": 90.0, "me": 3.04, "tdn": 72.9, "nem": 1.77, "neg": 1.19, "nel": 1.66, "hp": 17.22, "rup": 31.0, "hs": 7.8, "adf": 9.2, "ndf": 30.1, "endf": 30.0, "hyag": 4.4, "hkul": 7.0, "ca": 1.12, "p": 0.71}, {"group": "kaba", "name": "Arpa Samanı", "qty": 0, "km": 90.0, "me": 1.554, "tdn": 43.0, "nem": 0.715, "neg": 0.182, "nel": 0.934, "hp": 4.0, "rup": 70.0, "hs": 42.0, "adf": 52.0, "ndf": 78.0, "endf": 100.0, "hyag": 1.9, "hkul": 7.0, "ca": 0.33, "p": 0.08}, {"group": "kaba", "name": "Arpa Silajı", "qty": 0, "km": 35.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 22.0, "hs": 34.0, "adf": 37.0, "ndf": 58.0, "endf": 61.0, "hyag": 3.0, "hkul": 9.0, "ca": 0.46, "p": 0.3}, {"group": "kaba", "name": "Tritikale Silajı", "qty": 0, "km": 34.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 14.0, "rup": 0.0, "hs": 30.0, "adf": 39.0, "ndf": 56.0, "endf": 61.0, "hyag": 3.6, "hkul": 0.0, "ca": 0.58, "p": 0.34}, {"group": "kaba", "name": "Yonca Kuru Otu, Orta Çiçeklenme", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 17.0, "rup": 23.0, "hs": 30.0, "adf": 36.0, "ndf": 47.0, "endf": 92.0, "hyag": 2.3, "hkul": 9.0, "ca": 1.4, "p": 0.24}, {"group": "kaba", "name": "Yonca Kuru Otu, Tam Çiçeklenme", "qty": 0, "km": 88.0, "me": 1.952, "tdn": 54.0, "nem": 1.107, "neg": 0.55, "nel": 1.203, "hp": 16.0, "rup": 25.0, "hs": 34.0, "adf": 40.0, "ndf": 52.0, "endf": 92.0, "hyag": 2.0, "hkul": 8.0, "ca": 1.2, "p": 0.23}, {"group": "kaba", "name": "Yonca, Silaj", "qty": 0, "km": 30.0, "me": 1.988, "tdn": 55.0, "nem": 1.141, "neg": 0.581, "nel": 1.228, "hp": 18.0, "rup": 19.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Soldurulmuş Silaj", "qty": 0, "km": 39.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 22.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Yeşil", "qty": 0, "km": 24.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 19.0, "rup": 18.0, "hs": 27.0, "adf": 34.0, "ndf": 46.0, "endf": 41.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.35, "p": 0.27}, {"group": "kaba", "name": "Yulaf Silajı", "qty": 0, "km": 35.0, "me": 2.169, "tdn": 60.0, "nem": 1.309, "neg": 0.736, "nel": 1.35, "hp": 12.0, "rup": 21.0, "hs": 31.0, "adf": 39.0, "ndf": 59.0, "endf": 61.0, "hyag": 3.2, "hkul": 10.0, "ca": 0.34, "p": 0.3}, {"group": "kaba", "name": "Buğday Hasılı, Yeşil", "qty": 0, "km": 21.0, "me": 2.567, "tdn": 71.0, "nem": 1.665, "neg": 1.055, "nel": 1.619, "hp": 20.0, "rup": 16.0, "hs": 18.0, "adf": 30.0, "ndf": 50.0, "endf": 41.0, "hyag": 4.0, "hkul": 13.0, "ca": 0.35, "p": 0.36}, {"group": "kaba", "name": "Buğday Samanı", "qty": 0, "km": 91.0, "me": 1.518, "tdn": 42.0, "nem": 0.678, "neg": 0.147, "nel": 0.909, "hp": 3.0, "rup": 60.0, "hs": 43.0, "adf": 58.0, "ndf": 81.0, "endf": 98.0, "hyag": 1.8, "hkul": 8.0, "ca": 0.16, "p": 0.05}, {"group": "kaba", "name": "Buğday Silajı", "qty": 0, "km": 33.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 21.0, "hs": 28.0, "adf": 37.0, "ndf": 62.0, "endf": 61.0, "hyag": 3.2, "hkul": 8.0, "ca": 0.4, "p": 0.28}, {"group": "kaba", "name": "Çayır Kuru Otu", "qty": 0, "km": 88.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 10.0, "rup": 30.0, "hs": 33.0, "adf": 41.0, "ndf": 63.0, "endf": 98.0, "hyag": 3.0, "hkul": 6.0, "ca": 0.6, "p": 0.21}, {"group": "kaba", "name": "Çayır Otu Silajı", "qty": 0, "km": 30.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 11.0, "rup": 24.0, "hs": 32.0, "adf": 39.0, "ndf": 60.0, "endf": 61.0, "hyag": 3.4, "hkul": 8.0, "ca": 0.7, "p": 0.24}, {"group": "kaba", "name": "Fiğ Kuru Otu", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 14.0, "hs": 30.0, "adf": 33.0, "ndf": 48.0, "endf": 92.0, "hyag": 1.8, "hkul": 8.0, "ca": 1.25, "p": 0.34}, {"group": "kaba", "name": "Mısır Hasılı, Kurutulmuş", "qty": 0, "km": 80.0, "me": 2.422, "tdn": 67.0, "nem": 1.538, "neg": 0.942, "nel": 1.522, "hp": 9.0, "rup": 45.0, "hs": 25.0, "adf": 29.0, "ndf": 48.0, "endf": 100.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.5, "p": 0.25}, {"group": "kaba", "name": "Mısır Silajı, Hamur olumu", "qty": 0, "km": 34.0, "me": 2.603, "tdn": 72.0, "nem": 1.696, "neg": 1.082, "nel": 1.644, "hp": 8.0, "rup": 28.0, "hs": 21.0, "adf": 27.0, "ndf": 46.0, "endf": 70.0, "hyag": 3.1, "hkul": 5.0, "ca": 0.28, "p": 0.23}, {"group": "kaba", "name": "Mısır Silajı, süt olumu", "qty": 0, "km": 26.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 8.0, "rup": 18.0, "hs": 26.0, "adf": 32.0, "ndf": 54.0, "endf": 60.0, "hyag": 2.8, "hkul": 6.0, "ca": 0.4, "p": 0.27}, {"group": "kaba", "name": "Mısır Sapı", "qty": 0, "km": 80.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 5.0, "rup": 30.0, "hs": 35.0, "adf": 44.0, "ndf": 70.0, "endf": 100.0, "hyag": 1.3, "hkul": 7.0, "ca": 0.35, "p": 0.19}, {"group": "kaba", "name": "Pancar Posası, Yaş", "qty": 0, "km": 17.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 35.0, "hs": 20.0, "adf": 23.0, "ndf": 48.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.68, "p": 0.08}, {"group": "kaba", "name": "Bira Posası, Yaş", "qty": 0, "km": 23.0, "me": 3.073, "tdn": 85.0, "nem": 2.092, "neg": 1.425, "nel": 1.962, "hp": 26.0, "rup": 52.0, "hs": 13.0, "adf": 21.0, "ndf": 44.0, "endf": 18.0, "hyag": 7.6, "hkul": 4.0, "ca": 0.29, "p": 0.61}, {"group": "mineral", "name": "Dikalsiyum Fosfat", "qty": 0, "km": 96.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 94.0, "ca": 22.0, "p": 18.65}, {"group": "mineral", "name": "Kireç Taşı", "qty": 0, "km": 98.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 98.0, "ca": 34.0, "p": 0.02}]}, "m6": {"title": "M6: Süt Keçisi Rasyonu (NRC 2007 — 48 Yem, Fiyatsız)", "btnLabel": "Örnek (Demo) Rasyonu Yükle", "note": "Örnek rasyon yalnızca işleyişi göstermek içindir; ihtiyaçları karşılamayabilir.<details style=\"margin-top:8px\"><summary><strong>Hesap yöntemi ve kaynaklar (akademik kontrol için)</strong></summary><p><strong>İhtiyaç (ME esaslı):</strong> İdame ME = 501.3 kJ × CA<sup>0.75</sup> × aktivite katsayısı (kapalı sistem = 1.0); Laktasyon ME = SV × (1.4694 + 0.4025 × yağ %) / 0.589 (MJ); Canlı ağırlık artışı = 23.1 kJ/g (pozitif CAD için). Toplam MJ / 4.184 = Mcal.</p><p>Yem ME değeri TDN × 0.0361 (Mcal/kg) ile uyumludur. Keçilerde NE sistemi kullanılmadığından NEl satırı gösterilmez.</p><p><strong>Yem değerleri:</strong> DE = 0.04409 × TDN; ME = 0.82 × DE; NEm = 1.37·ME − 0.138·ME² + 0.0105·ME³ − 1.12; NEg = 1.42·ME − 0.174·ME² + 0.0122·ME³ − 1.65; NEl = 0.0245 × TDN − 0.12 (Mcal/kg KM). Hazır karma yemlerin (SÜT/BESİ YEMİ, KURU DÖNEM) NE değerleri etiket/analiz değeri olarak bırakılmıştır; kendi yeminizin değerlerini girerek güncelleyiniz.</p><p><strong>Kaynak:</strong> NRC (2007) Nutrient Requirements of Small Ruminants; Luo ve ark. (2004) Small Rumin. Res. 53; AFRC (1998) The Nutrition of Goats; Langston Üniv. keçi besleme hesaplayıcıları.</p><p><strong>Doğrulanacak:</strong> KM, HP, Ca, P katsayıları; süt proteini girdisi enerji hesabında kullanılmaz. Et/yerli tip keçi için idame 422.7 kJ/kg CA<sup>0.75</sup>.</p></details>", "inputs": [{"id": "ca", "label": "Canlı Ağırlık (CA, kg)", "val": 50, "step": 1}, {"id": "cad", "label": "CA Değişimi (CAD, kg/gün)", "val": 0, "step": 0.05}, {"id": "sv", "label": "Süt Verimi (SV, kg/gün)", "val": 1, "step": 0.1}, {"id": "sy", "label": "Süt Yağı (SY, %)", "val": 4.0, "step": 0.1}, {"id": "sp", "label": "Süt Proteini (SP, %)", "val": 3.5, "step": 0.1}, {"id": "act", "label": "Aktivite / Otlatma Katsayısı (kapalı=1.0)", "val": 1.0, "step": 0.05}], "presets": {"Arpa": 0.579, "SÜT YEMİ, 2.5 Mcal, %19 HP": 0.04, "Yonca Kuru Otu, Tam Çiçeklenme": 0.277, "Buğday Samanı": 1.209, "Dikalsiyum Fosfat": 0.006, "Kireç Taşı": 0.019}, "feeds": [{"group": "kesif", "name": "Arpa", "qty": 0, "km": 89.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 12.0, "rup": 28.0, "hs": 5.0, "adf": 7.0, "ndf": 19.0, "endf": 34.0, "hyag": 2.1, "hkul": 3.0, "ca": 0.06, "p": 0.38}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Kabuklu", "qty": 0, "km": 91.0, "me": 2.061, "tdn": 57.0, "nem": 1.209, "neg": 0.644, "nel": 1.276, "hp": 31.0, "rup": 35.0, "hs": 27.0, "adf": 32.0, "ndf": 44.0, "endf": 37.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.4, "p": 1.03}, {"group": "kesif", "name": "Ay Çiçeği Küspesi, Solv.", "qty": 0, "km": 92.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 38.0, "rup": 27.0, "hs": 20.0, "adf": 24.0, "ndf": 36.0, "endf": 23.0, "hyag": 2.5, "hkul": 8.0, "ca": 0.44, "p": 0.97}, {"group": "mineral", "name": "Tuz", "qty": 0, "km": 95.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 90.0, "ca": 0.0, "p": 0.0}, {"group": "kesif", "name": "Buğday", "qty": 0, "km": 89.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 14.0, "rup": 23.0, "hs": 3.0, "adf": 4.0, "ndf": 12.0, "endf": 0.0, "hyag": 2.3, "hkul": 2.0, "ca": 0.05, "p": 0.43}, {"group": "kesif", "name": "Buğday Kepeği", "qty": 0, "km": 89.0, "me": 2.53, "tdn": 70.0, "nem": 1.633, "neg": 1.026, "nel": 1.595, "hp": 17.0, "rup": 28.0, "hs": 11.0, "adf": 13.0, "ndf": 46.0, "endf": 4.0, "hyag": 4.5, "hkul": 7.0, "ca": 0.13, "p": 1.29}, {"group": "kesif", "name": "Çavdar", "qty": 0, "km": 89.0, "me": 2.964, "tdn": 82.0, "nem": 2.002, "neg": 1.348, "nel": 1.889, "hp": 12.0, "rup": 20.0, "hs": 2.0, "adf": 9.0, "ndf": 19.0, "endf": 34.0, "hyag": 1.7, "hkul": 2.0, "ca": 0.07, "p": 0.39}, {"group": "kesif", "name": "Çiğit", "qty": 0, "km": 91.0, "me": 3.434, "tdn": 95.0, "nem": 2.382, "neg": 1.668, "nel": 2.208, "hp": 23.0, "rup": 38.0, "hs": 29.0, "adf": 39.0, "ndf": 47.0, "endf": 100.0, "hyag": 17.8, "hkul": 4.0, "ca": 0.14, "p": 0.64}, {"group": "kesif", "name": "Melas", "qty": 0, "km": 77.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 9.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.2, "hkul": 12.0, "ca": 0.12, "p": 0.03}, {"group": "kesif", "name": "Mısır", "qty": 0, "km": 88.0, "me": 3.181, "tdn": 88.0, "nem": 2.18, "neg": 1.499, "nel": 2.036, "hp": 9.0, "rup": 58.0, "hs": 2.0, "adf": 3.0, "ndf": 9.0, "endf": 60.0, "hyag": 4.3, "hkul": 2.0, "ca": 0.02, "p": 0.3}, {"group": "kesif", "name": "Mısır Gluten Unu, %60 HP", "qty": 0, "km": 91.0, "me": 3.217, "tdn": 89.0, "nem": 2.209, "neg": 1.524, "nel": 2.06, "hp": 67.0, "rup": 60.0, "hs": 4.0, "adf": 6.0, "ndf": 11.0, "endf": 23.0, "hyag": 2.6, "hkul": 3.0, "ca": 0.06, "p": 0.54}, {"group": "kesif", "name": "Mısır Gluten Yemi", "qty": 0, "km": 90.0, "me": 2.892, "tdn": 80.0, "nem": 1.942, "neg": 1.296, "nel": 1.84, "hp": 22.0, "rup": 25.0, "hs": 9.0, "adf": 12.0, "ndf": 40.0, "endf": 36.0, "hyag": 3.2, "hkul": 7.0, "ca": 0.12, "p": 0.85}, {"group": "kesif", "name": "Mısır Kepeği", "qty": 0, "km": 91.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 0.0, "hs": 10.0, "adf": 17.0, "ndf": 51.0, "endf": 0.0, "hyag": 6.3, "hkul": 3.0, "ca": 0.04, "p": 0.15}, {"group": "kesif", "name": "Pamuk Tohumu Küspesi, %41 Solv.", "qty": 0, "km": 90.0, "me": 2.784, "tdn": 77.0, "nem": 1.851, "neg": 1.218, "nel": 1.767, "hp": 48.0, "rup": 42.0, "hs": 13.0, "adf": 17.0, "ndf": 25.0, "endf": 23.0, "hyag": 1.8, "hkul": 7.0, "ca": 0.22, "p": 1.25}, {"group": "kesif", "name": "SFK %44", "qty": 0, "km": 91.0, "me": 3.037, "tdn": 84.0, "nem": 2.062, "neg": 1.399, "nel": 1.938, "hp": 49.0, "rup": 35.0, "hs": 6.0, "adf": 10.0, "ndf": 15.0, "endf": 23.0, "hyag": 1.6, "hkul": 7.0, "ca": 0.38, "p": 0.71}, {"group": "kesif", "name": "Pancar Posası, Kuru", "qty": 0, "km": 91.0, "me": 2.711, "tdn": 75.0, "nem": 1.789, "neg": 1.164, "nel": 1.718, "hp": 11.0, "rup": 44.0, "hs": 21.0, "adf": 21.0, "ndf": 41.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.65, "p": 0.08}, {"group": "kesif", "name": "Soya, Tam Yağlı", "qty": 0, "km": 88.0, "me": 3.362, "tdn": 93.0, "nem": 2.325, "neg": 1.621, "nel": 2.159, "hp": 40.0, "rup": 35.0, "hs": 9.0, "adf": 11.0, "ndf": 15.0, "endf": 100.0, "hyag": 18.8, "hkul": 5.0, "ca": 0.27, "p": 0.64}, {"group": "karma", "name": "SÜT YEMİ, 2.5 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.81, "tdn": 69.0, "nem": 1.7, "neg": 1.15, "nel": 1.57, "hp": 20.8, "rup": 31.0, "hs": 12.5, "adf": 13.7, "ndf": 33.4, "endf": 34.0, "hyag": 3.8, "hkul": 8.2, "ca": 0.38, "p": 0.71}, {"group": "karma", "name": "SÜT YEMİ, 2.6 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.92, "tdn": 70.6, "nem": 1.73, "neg": 1.17, "nel": 1.6, "hp": 21.2, "rup": 28.6, "hs": 10.0, "adf": 11.5, "ndf": 31.5, "endf": 34.0, "hyag": 4.3, "hkul": 8.0, "ca": 1.23, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %19 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 70.7, "nem": 1.7, "neg": 1.18, "nel": 1.61, "hp": 21.6, "rup": 28.6, "hs": 9.6, "adf": 10.3, "ndf": 29.1, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.8}, {"group": "karma", "name": "SÜT YEMİ, 2.7 Mcal, %21 HP", "qty": 0, "km": 90.0, "me": 2.99, "tdn": 71.0, "nem": 1.75, "neg": 1.2, "nel": 1.63, "hp": 23.76, "rup": 28.6, "hs": 9.8, "adf": 10.4, "ndf": 28.0, "endf": 34.0, "hyag": 5.0, "hkul": 7.9, "ca": 1.2, "p": 0.81}, {"group": "kesif", "name": "BESİ YEMİ, 2.55 Mcal, %17 HP", "qty": 0, "km": 90.0, "me": 2.83, "tdn": 69.0, "nem": 1.7, "neg": 1.1, "nel": 1.55, "hp": 19.0, "rup": 30.0, "hs": 12.0, "adf": 12.6, "ndf": 34.9, "endf": 30.0, "hyag": 3.4, "hkul": 8.2, "ca": 1.24, "p": 0.87}, {"group": "kesif", "name": "BESİ YEMİ, 2.6 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.85, "tdn": 70.2, "nem": 1.73, "neg": 1.12, "nel": 1.6, "hp": 16.7, "rup": 31.0, "hs": 12.4, "adf": 12.9, "ndf": 34.7, "endf": 30.0, "hyag": 3.1, "hkul": 7.8, "ca": 1.13, "p": 0.83}, {"group": "kesif", "name": "BESİ YEMİ, 2.65 Mcal, %15 HP", "qty": 0, "km": 90.0, "me": 2.95, "tdn": 71.8, "nem": 1.76, "neg": 1.16, "nel": 1.6, "hp": 16.7, "rup": 30.0, "hs": 8.5, "adf": 9.7, "ndf": 31.3, "endf": 30.0, "hyag": 3.4, "hkul": 7.7, "ca": 1.17, "p": 0.77}, {"group": "kesif", "name": "BESİ YEMİ, 2.75 Mcal, %15.5 HP", "qty": 0, "km": 90.0, "me": 3.04, "tdn": 72.9, "nem": 1.77, "neg": 1.19, "nel": 1.66, "hp": 17.22, "rup": 31.0, "hs": 7.8, "adf": 9.2, "ndf": 30.1, "endf": 30.0, "hyag": 4.4, "hkul": 7.0, "ca": 1.12, "p": 0.71}, {"group": "kaba", "name": "Arpa Samanı", "qty": 0, "km": 90.0, "me": 1.554, "tdn": 43.0, "nem": 0.715, "neg": 0.182, "nel": 0.934, "hp": 4.0, "rup": 70.0, "hs": 42.0, "adf": 52.0, "ndf": 78.0, "endf": 100.0, "hyag": 1.9, "hkul": 7.0, "ca": 0.33, "p": 0.08}, {"group": "kaba", "name": "Arpa Silajı", "qty": 0, "km": 35.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 22.0, "hs": 34.0, "adf": 37.0, "ndf": 58.0, "endf": 61.0, "hyag": 3.0, "hkul": 9.0, "ca": 0.46, "p": 0.3}, {"group": "kaba", "name": "Tritikale Silajı", "qty": 0, "km": 34.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 14.0, "rup": 0.0, "hs": 30.0, "adf": 39.0, "ndf": 56.0, "endf": 61.0, "hyag": 3.6, "hkul": 0.0, "ca": 0.58, "p": 0.34}, {"group": "kaba", "name": "Yonca Kuru Otu, Orta Çiçeklenme", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 17.0, "rup": 23.0, "hs": 30.0, "adf": 36.0, "ndf": 47.0, "endf": 92.0, "hyag": 2.3, "hkul": 9.0, "ca": 1.4, "p": 0.24}, {"group": "kaba", "name": "Yonca Kuru Otu, Tam Çiçeklenme", "qty": 0, "km": 88.0, "me": 1.952, "tdn": 54.0, "nem": 1.107, "neg": 0.55, "nel": 1.203, "hp": 16.0, "rup": 25.0, "hs": 34.0, "adf": 40.0, "ndf": 52.0, "endf": 92.0, "hyag": 2.0, "hkul": 8.0, "ca": 1.2, "p": 0.23}, {"group": "kaba", "name": "Yonca, Silaj", "qty": 0, "km": 30.0, "me": 1.988, "tdn": 55.0, "nem": 1.141, "neg": 0.581, "nel": 1.228, "hp": 18.0, "rup": 19.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Soldurulmuş Silaj", "qty": 0, "km": 39.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 22.0, "hs": 28.0, "adf": 37.0, "ndf": 49.0, "endf": 82.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.4, "p": 0.29}, {"group": "kaba", "name": "Yonca, Yeşil", "qty": 0, "km": 24.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 19.0, "rup": 18.0, "hs": 27.0, "adf": 34.0, "ndf": 46.0, "endf": 41.0, "hyag": 3.0, "hkul": 9.0, "ca": 1.35, "p": 0.27}, {"group": "kaba", "name": "Yulaf Silajı", "qty": 0, "km": 35.0, "me": 2.169, "tdn": 60.0, "nem": 1.309, "neg": 0.736, "nel": 1.35, "hp": 12.0, "rup": 21.0, "hs": 31.0, "adf": 39.0, "ndf": 59.0, "endf": 61.0, "hyag": 3.2, "hkul": 10.0, "ca": 0.34, "p": 0.3}, {"group": "kaba", "name": "Buğday Hasılı, Yeşil", "qty": 0, "km": 21.0, "me": 2.567, "tdn": 71.0, "nem": 1.665, "neg": 1.055, "nel": 1.619, "hp": 20.0, "rup": 16.0, "hs": 18.0, "adf": 30.0, "ndf": 50.0, "endf": 41.0, "hyag": 4.0, "hkul": 13.0, "ca": 0.35, "p": 0.36}, {"group": "kaba", "name": "Buğday Samanı", "qty": 0, "km": 91.0, "me": 1.518, "tdn": 42.0, "nem": 0.678, "neg": 0.147, "nel": 0.909, "hp": 3.0, "rup": 60.0, "hs": 43.0, "adf": 58.0, "ndf": 81.0, "endf": 98.0, "hyag": 1.8, "hkul": 8.0, "ca": 0.16, "p": 0.05}, {"group": "kaba", "name": "Buğday Silajı", "qty": 0, "km": 33.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 12.0, "rup": 21.0, "hs": 28.0, "adf": 37.0, "ndf": 62.0, "endf": 61.0, "hyag": 3.2, "hkul": 8.0, "ca": 0.4, "p": 0.28}, {"group": "kaba", "name": "Çayır Kuru Otu", "qty": 0, "km": 88.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 10.0, "rup": 30.0, "hs": 33.0, "adf": 41.0, "ndf": 63.0, "endf": 98.0, "hyag": 3.0, "hkul": 6.0, "ca": 0.6, "p": 0.21}, {"group": "kaba", "name": "Çayır Otu Silajı", "qty": 0, "km": 30.0, "me": 2.205, "tdn": 61.0, "nem": 1.342, "neg": 0.766, "nel": 1.375, "hp": 11.0, "rup": 24.0, "hs": 32.0, "adf": 39.0, "ndf": 60.0, "endf": 61.0, "hyag": 3.4, "hkul": 8.0, "ca": 0.7, "p": 0.24}, {"group": "kaba", "name": "Fiğ Kuru Otu", "qty": 0, "km": 89.0, "me": 2.097, "tdn": 58.0, "nem": 1.243, "neg": 0.675, "nel": 1.301, "hp": 18.0, "rup": 14.0, "hs": 30.0, "adf": 33.0, "ndf": 48.0, "endf": 92.0, "hyag": 1.8, "hkul": 8.0, "ca": 1.25, "p": 0.34}, {"group": "kaba", "name": "Mısır Hasılı, Kurutulmuş", "qty": 0, "km": 80.0, "me": 2.422, "tdn": 67.0, "nem": 1.538, "neg": 0.942, "nel": 1.522, "hp": 9.0, "rup": 45.0, "hs": 25.0, "adf": 29.0, "ndf": 48.0, "endf": 100.0, "hyag": 2.4, "hkul": 7.0, "ca": 0.5, "p": 0.25}, {"group": "kaba", "name": "Mısır Silajı, Hamur olumu", "qty": 0, "km": 34.0, "me": 2.603, "tdn": 72.0, "nem": 1.696, "neg": 1.082, "nel": 1.644, "hp": 8.0, "rup": 28.0, "hs": 21.0, "adf": 27.0, "ndf": 46.0, "endf": 70.0, "hyag": 3.1, "hkul": 5.0, "ca": 0.28, "p": 0.23}, {"group": "kaba", "name": "Mısır Silajı, süt olumu", "qty": 0, "km": 26.0, "me": 2.35, "tdn": 65.0, "nem": 1.474, "neg": 0.884, "nel": 1.473, "hp": 8.0, "rup": 18.0, "hs": 26.0, "adf": 32.0, "ndf": 54.0, "endf": 60.0, "hyag": 2.8, "hkul": 6.0, "ca": 0.4, "p": 0.27}, {"group": "kaba", "name": "Mısır Sapı", "qty": 0, "km": 80.0, "me": 2.133, "tdn": 59.0, "nem": 1.276, "neg": 0.706, "nel": 1.325, "hp": 5.0, "rup": 30.0, "hs": 35.0, "adf": 44.0, "ndf": 70.0, "endf": 100.0, "hyag": 1.3, "hkul": 7.0, "ca": 0.35, "p": 0.19}, {"group": "kaba", "name": "Pancar Posası, Yaş", "qty": 0, "km": 17.0, "me": 2.747, "tdn": 76.0, "nem": 1.82, "neg": 1.191, "nel": 1.742, "hp": 11.0, "rup": 35.0, "hs": 20.0, "adf": 23.0, "ndf": 48.0, "endf": 33.0, "hyag": 0.7, "hkul": 6.0, "ca": 0.68, "p": 0.08}, {"group": "kaba", "name": "Bira Posası, Yaş", "qty": 0, "km": 23.0, "me": 3.073, "tdn": 85.0, "nem": 2.092, "neg": 1.425, "nel": 1.962, "hp": 26.0, "rup": 52.0, "hs": 13.0, "adf": 21.0, "ndf": 44.0, "endf": 18.0, "hyag": 7.6, "hkul": 4.0, "ca": 0.29, "p": 0.61}, {"group": "mineral", "name": "Dikalsiyum Fosfat", "qty": 0, "km": 96.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 94.0, "ca": 22.0, "p": 18.65}, {"group": "mineral", "name": "Kireç Taşı", "qty": 0, "km": 98.0, "me": 0.0, "tdn": 0.0, "nem": 0.0, "neg": 0.0, "nel": 0.0, "hp": 0.0, "rup": 0.0, "hs": 0.0, "adf": 0.0, "ndf": 0.0, "endf": 0.0, "hyag": 0.0, "hkul": 98.0, "ca": 34.0, "p": 0.02}]}};
+const EXTRA_FILTERS = { m3: "all", m4: "all", m5: "all", m6: "all" };
+
+function x_initModule(id) {
+  const cfg = EXTRA_MODS[id];
+  const sec = document.getElementById("mod-" + id);
+  const inpHtml = cfg.inputs.map(inp => `
+    <div class="field">
+      <label for="${id}_${inp.id}">${inp.label}</label>
+      <input type="number" id="${id}_${inp.id}" value="${inp.val}" step="${inp.step}" min="0" oninput="x_calc('${id}')">
+    </div>
+  `).join("");
+
+  const kabaCnt = cfg.feeds.filter(f => f.group === "kaba").length;
+  const kesifCnt = cfg.feeds.filter(f => f.group === "kesif").length;
+  const karmaCnt = cfg.feeds.filter(f => f.group === "karma").length;
+  const minCnt = cfg.feeds.filter(f => f.group === "mineral").length;
+
+  sec.innerHTML = `
+    <div class="card">
+      <h2>
+        <span>${cfg.title}</span>
+        <span class="btn-group">
+          <button class="action primary" onclick="x_loadExample('${id}')">${cfg.btnLabel}</button>
+          <button class="action danger" onclick="x_clearFeeds('${id}')">Yem Miktarlarını Temizle</button>
+        </span>
+      </h2>
+      <div class="grid-inputs">${inpHtml}</div>
+    </div>
+
+    <div class="card">
+      <h2>${id.toUpperCase()}: Gereksinme Özeti ve Rasyon Kontrol Paneli</h2>
+      <div class="grid-summary">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Besin Maddesi</th>
+                <th>Birim</th>
+                <th>Toplam İhtiyaç</th>
+                <th>Rasyon</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="${id}_need_tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Rasyon Kalite / Sınır Kontrolü</th>
+                <th>Değer</th>
+                <th>Hedef (MIN–MAX)</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="${id}_ctrl_tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="kpi-grid" id="${id}_kpi_grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>${id.toUpperCase()}: 48 Yemlik Modern Çizelge (As-Fed kg/gün Girişli)</h2>
+      <div class="solver-box">
+        <h3>⚡ Otomatik Deneme-Yanılma (İteratif) Rasyon Oluşturucu (${id.toUpperCase()})</h3>
+        <div class="solver-controls">
+          <div class="field">
+            <label for="${id}_kaba_pct">Hedef Kaba Yem Oranı (KM %)</label>
+            <input type="number" id="${id}_kaba_pct" value="${id === 'm3' ? 30 : (id === 'm5' ? 70 : 55)}" min="15" max="85" step="5">
+          </div>
+          <div class="field">
+            <label for="${id}_silaj_feed">Ana Kaba Yem (Sulu/Silaj)</label>
+            <select id="${id}_silaj_feed"></select>
+          </div>
+          <div class="field">
+            <label for="${id}_kuru_feed">İkinci Kaba Yem (Kuru Ot/Saman)</label>
+            <select id="${id}_kuru_feed"></select>
+          </div>
+          <div class="field">
+            <label for="${id}_enerji_feed">Ana Enerji Kesif Yemi</label>
+            <select id="${id}_enerji_feed"></select>
+          </div>
+          <div class="field">
+            <label for="${id}_prot_feed">Ana Protein Kesif Yemi</label>
+            <select id="${id}_prot_feed"></select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="action accent" onclick="x_autoBalance('${id}')">⚡ Deneme-Yanılma ile Rasyonu Otomatik Oluştur</button>
+          <button class="action" onclick="document.getElementById('${id}_solver_log').classList.toggle('show')">Adım Günlüğünü Göster / Gizle</button>
+        </div>
+        <div class="solver-log" id="${id}_solver_log"></div>
+      </div>
+      <div class="filter-bar">
+        <span style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-right:4px;">Grup Filtresi:</span>
+        <button class="filter-btn ${id}-fbtn active" onclick="x_setFilter('${id}', 'all', this)">Tümü (${cfg.feeds.length})</button>
+        <button class="filter-btn ${id}-fbtn" onclick="x_setFilter('${id}', 'kaba', this)">Kaba Yemler (${kabaCnt})</button>
+        <button class="filter-btn ${id}-fbtn" onclick="x_setFilter('${id}', 'kesif', this)">Kesif Yemler (${kesifCnt})</button>
+        <button class="filter-btn ${id}-fbtn" onclick="x_setFilter('${id}', 'karma', this)">Ticari Karma Yemler (${karmaCnt})</button>
+        <button class="filter-btn ${id}-fbtn" onclick="x_setFilter('${id}', 'mineral', this)">Mineraller (${minCnt})</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">Yem Grubu</th>
+              <th class="left">Yem Adı</th>
+              <th>Miktar<br>(kg/gün HK)</th>
+              <th>KM<br>%</th>
+              <th>KM Katkı<br>(kg/gün)</th>
+              <th>ME<br>(Mcal/kg)</th>
+              <th>NEm / NEl<br>(Mcal/kg)</th>
+              <th>NEg<br>(Mcal/kg)</th>
+              <th>HP<br>%</th>
+              <th>RUP<br>(%HP)</th>
+              <th>ADF<br>%</th>
+              <th>NDF<br>%</th>
+              <th>eNDF<br>%</th>
+              <th>Ca<br>%</th>
+              <th>P<br>%</th>
+            </tr>
+          </thead>
+          <tbody id="${id}_feeds_tbody"></tbody>
+          <tfoot id="${id}_feeds_tfoot"></tfoot>
+        </table>
+      </div>
+      <p class="note"><strong>Not:</strong> ${cfg.note}</p>
+    </div>
+  `;
+  x_populateSolverSelects(id);
+  x_buildRows(id);
+  x_calc(id);
+}
+
+function x_setFilter(id, grp, btnEl) {
+  EXTRA_FILTERS[id] = grp;
+  document.querySelectorAll("." + id + "-fbtn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  x_buildRows(id);
+  x_calc(id);
+}
+
+function x_buildRows(id) {
+  const cfg = EXTRA_MODS[id];
+  const flt = EXTRA_FILTERS[id];
+  const rows = [];
+  let lastGroup = null;
+  cfg.feeds.forEach((f, i) => {
+    if (flt !== "all" && f.group !== flt) return;
+    if (flt === "all" && f.group !== lastGroup) {
+      lastGroup = f.group;
+      rows.push(`<tr class="group-header"><td colspan="15">${M2_GROUPS[f.group].label.toUpperCase()}</td></tr>`);
+    }
+    const g = M2_GROUPS[f.group];
+    const neMain = (id === "m3" || id === "m4") ? f.nem : f.nel;
+    rows.push(`
+      <tr>
+        <td class="center"><span class="grp-badge ${g.cls}">${g.label}</span></td>
+        <td class="left"><strong>${f.name}</strong></td>
+        <td><input type="number" class="feed-qty" id="${id}_qty_${i}" value="${f.qty || ""}" step="0.01" min="0" placeholder="0" oninput="x_onQty('${id}', ${i}, this.value)"></td>
+        <td>${f.km}</td>
+        <td id="${id}_r_km_${i}">0.00</td>
+        <td>${f.me}</td>
+        <td>${neMain}</td>
+        <td>${f.neg}</td>
+        <td>${f.hp}</td>
+        <td>${f.rup}</td>
+        <td>${f.adf}</td>
+        <td>${f.ndf}</td>
+        <td>${f.endf}</td>
+        <td>${f.ca}</td>
+        <td>${f.p}</td>
+      </tr>
+    `);
+  });
+  document.getElementById(id + "_feeds_tbody").innerHTML = rows.join("");
+}
+
+function x_onQty(id, idx, val) {
+  EXTRA_MODS[id].feeds[idx].qty = parseFloat(val) || 0;
+  x_calc(id);
+}
+
+function x_clearFeeds(id) {
+  EXTRA_MODS[id].feeds.forEach((f, i) => {
+    f.qty = 0;
+    const el = document.getElementById(`${id}_qty_${i}`);
+    if (el) el.value = "";
+  });
+  x_calc(id);
+}
+
+function x_loadExample(id) {
+  const cfg = EXTRA_MODS[id];
+  cfg.inputs.forEach(inp => {
+    const el = document.getElementById(`${id}_${inp.id}`);
+    if (el) el.value = inp.val;
+  });
+  x_clearFeeds(id);
+  cfg.feeds.forEach((f, i) => {
+    if (cfg.presets[f.name] !== undefined) {
+      f.qty = cfg.presets[f.name];
+      const el = document.getElementById(`${id}_qty_${i}`);
+      if (el) el.value = f.qty;
+    }
+  });
+  x_calc(id);
+}
+
+function x_calc(id) {
+  const cfg = EXTRA_MODS[id];
+  const gVal = k => { const el = document.getElementById(`${id}_${k}`); return el ? (parseFloat(el.value) || 0) : 0; };
+  const ca = gVal("ca");
+
+  // Rasyonun ME yoğunluğu (km/kg verimleri buna bağlıdır; rasyon boşsa 2.6 Mcal/kg KM varsayılır)
+  let preKM = 0, preME = 0;
+  cfg.feeds.forEach(f => { const kmKg = (f.qty || 0) * (f.km / 100); preKM += kmKg; preME += kmKg * f.me; });
+  const meConc = preKM > 0 ? preME / preKM : 2.6;
+  const kmEff = Math.min(0.75, Math.max(0.3, (1.37 * meConc - 0.138 * meConc * meConc + 0.0105 * Math.pow(meConc, 3) - 1.12) / meConc));
+  const kgEff = Math.min(0.6, Math.max(0.1, (1.42 * meConc - 0.174 * meConc * meConc + 0.0122 * Math.pow(meConc, 3) - 1.65) / meConc));
+
+  let reqKM = 0, reqME = 0, reqNE = 0, reqNEg = 0, reqHP = 0, reqCa = 0, reqP = 0, neLabel = "NEl";
+  let kabaTarget = [40, 65];
+
+  if (id === "m3") { // Besi sığırı (NRC 1996)
+    const cak = gVal("cak") / 1000;
+    const sbw = 0.96 * ca;
+    neLabel = "NEm";
+    reqKM = 0.0221 * ca;
+    reqNE = 0.077 * Math.pow(sbw, 0.75);
+    reqNEg = cak > 0 ? 0.0557 * Math.pow(sbw, 0.75) * Math.pow(cak, 1.097) : 0;
+    reqME = (reqNE / kmEff) + (reqNEg / kgEff);
+    reqHP = (3.8 * Math.pow(ca, 0.75) + cak * 445);
+    reqCa = 0.031 * ca + cak * 18.6;
+    reqP = 0.021 * ca + cak * 9.6;
+    kabaTarget = [15, 45];
+  } else if (id === "m4") { // Düve
+    const cak = gVal("cak") / 1000;
+    neLabel = "NEm";
+    reqKM = 0.0236 * ca;
+    reqNE = 0.086 * Math.pow(ca, 0.75);
+    reqNEg = cak > 0 ? 0.051 * Math.pow(ca, 0.75) * Math.pow(cak, 1.097) : 0;
+    reqME = (reqNE / kmEff) + (reqNEg / kgEff);
+    reqHP = 3.5 * Math.pow(ca, 0.75) + cak * 950;
+    reqCa = 0.035 * ca + cak * 17.8;
+    reqP = 0.024 * ca + cak * 12.7;
+    kabaTarget = [45, 75];
+  } else if (id === "m5") { // Kuru dönem (NRC 2001)
+    neLabel = "NEl";
+    const gun = Math.min(279, gVal("gun"));
+    const bda = gVal("bda") || 42;
+    const nelGeb = gun >= 190 ? Math.max(0, ((0.00318 * gun - 0.0352) * (bda / 45)) / 0.218) : 0;
+    reqKM = 0.02 * ca;
+    reqNE = 0.08 * Math.pow(ca, 0.75) + nelGeb;
+    reqME = reqNE / 0.64;
+    reqHP = 9.95 * Math.pow(ca, 0.75);
+    reqCa = 0.0657 * ca;
+    reqP = 0.0401 * ca;
+    kabaTarget = [55, 85];
+  } else if (id === "m6") { // Süt keçisi (NRC 2007, ME esaslı)
+    const sv = gVal("sv"), sy = gVal("sy"), cad = gVal("cad"), act = gVal("act") || 1.0;
+    reqKM = Math.max(0.8, 0.03 * ca + 0.5 * sv);
+    const meMaintMJ = 0.5013 * Math.pow(ca, 0.75) * act;
+    const meMilkMJ = sv * (1.4694 + 0.4025 * sy) / 0.589;
+    const meGainMJ = cad > 0 ? cad * 1000 * 0.0231 : 0;
+    reqME = (meMaintMJ + meMilkMJ + meGainMJ) / 4.184;
+    reqHP = (2.98 * Math.pow(ca, 0.75)) + (sv * 72.5);
+    reqCa = (0.0655 * ca) + (sv * 3.11);
+    reqP = (0.0566 * ca) + (sv * 1.54);
+    kabaTarget = [45, 75];
+  }
+  const useNE = id !== "m6";
+  const isGrow = (id === "m3" || id === "m4");
+
+  let sumHK = 0, sumKM = 0, sumME = 0, sumNE = 0, sumNEg = 0, sumHP = 0, sumRUP = 0;
+  let sumADF = 0, sumNDF = 0, sumHYag = 0, sumHKul = 0, sumCa = 0, sumP = 0, kabaKM = 0, samanKM = 0;
+
+  cfg.feeds.forEach((f, i) => {
+    const q = f.qty || 0;
+    const kmKg = q * (f.km / 100);
+    sumHK += q; sumKM += kmKg; sumME += kmKg * f.me;
+    sumNE += kmKg * ((id === "m3" || id === "m4") ? f.nem : f.nel);
+    sumNEg += kmKg * f.neg;
+    const hpG = kmKg * f.hp * 10;
+    sumHP += hpG; sumRUP += hpG * (f.rup / 100);
+    sumADF += kmKg * (f.adf / 100); sumNDF += kmKg * (f.ndf / 100);
+    sumHYag += kmKg * (f.hyag / 100); sumHKul += kmKg * (f.hkul / 100);
+    sumCa += kmKg * f.ca * 10; sumP += kmKg * f.p * 10;
+    if (f.group === "kaba") kabaKM += kmKg;
+    if (f.name.toLowerCase().includes("saman")) samanKM += kmKg;
+    const elKM = document.getElementById(`${id}_r_km_${i}`);
+    if (elKM) elKM.textContent = fmt(kmKg, 2);
+  });
+
+  // M3/M4: idame için gereken KM düşüldükten sonra kalan KM'nin NEg katkısı
+  let sumNEgAvail = sumNEg;
+  if (isGrow) {
+    const nemConc = sumKM > 0 ? sumNE / sumKM : 0;
+    const negConc = sumKM > 0 ? sumNEg / sumKM : 0;
+    const kmMaint = nemConc > 0 ? reqNE / nemConc : 0;
+    sumNEgAvail = Math.max(0, sumKM - kmMaint) * negConc;
+  }
+
+  const adfPct = sumKM > 0 ? (sumADF / sumKM) * 100 : 0;
+  const ndfPct = sumKM > 0 ? (sumNDF / sumKM) * 100 : 0;
+  const hpPct = sumKM > 0 ? (sumHP / (sumKM * 10)) : 0;
+  const rupPctHP = sumHP > 0 ? (sumRUP / sumHP) * 100 : 0;
+  const hyagPct = sumKM > 0 ? (sumHYag / sumKM) * 100 : 0;
+  const hkulPct = sumKM > 0 ? (sumHKul / sumKM) * 100 : 0;
+  const nfcPct = sumKM > 0 ? Math.max(0, 100 - (hpPct + ndfPct + hyagPct + hkulPct)) : 0;
+  const kabaPct = sumKM > 0 ? (kabaKM / sumKM) * 100 : 0;
+  const caPRatio = sumP > 0 ? sumCa / sumP : 0;
+  const samanCA = ca > 0 ? (samanKM / ca) * 100 : 0;
+
+  let needRows = `
+    <tr><td class="left">Kuru Madde (KM)</td><td>kg/gün</td><td><strong>${fmt(reqKM, 2)}</strong></td><td>${fmt(sumKM, 2)}</td><td>${badgeMinMax(sumKM, reqKM*0.85, reqKM*1.15)}</td></tr>
+    <tr><td class="left">Metab. Enerji (ME)</td><td>Mcal/gün</td><td><strong>${fmt(reqME, 2)}</strong></td><td>${fmt(sumME, 2)}</td><td>${badgeMinMax(sumME, reqME*0.92, reqME*1.15)}</td></tr>
+    ${useNE ? `<tr><td class="left">${neLabel}${isGrow ? " (toplam alım)" : ""}</td><td>Mcal/gün</td><td><strong>${fmt(reqNE, 2)}</strong></td><td>${fmt(sumNE, 2)}</td><td>${isGrow ? badgeMinMax(sumNE, reqNE*0.98, Infinity) : badgeMinMax(sumNE, reqNE*0.90, reqNE*1.25)}</td></tr>` : ""}
+  `;
+  if (isGrow) {
+    needRows += `<tr><td class="left">NEg (idame sonrası kalan KM)</td><td>Mcal/gün</td><td><strong>${fmt(reqNEg, 2)}</strong></td><td>${fmt(sumNEgAvail, 2)}</td><td>${badgeMinMax(sumNEgAvail, reqNEg*0.85, reqNEg*1.35)}</td></tr>`;
+  }
+  needRows += `
+    <tr><td class="left">Ham Protein (HP)</td><td>g/gün</td><td><strong>${fmt(reqHP, 0)}</strong></td><td>${fmt(sumHP, 0)}</td><td>${badgeMinMax(sumHP, reqHP*0.90, reqHP*1.20)}</td></tr>
+    <tr><td class="left">Kalsiyum (Ca)</td><td>g/gün</td><td><strong>${fmt(reqCa, 1)}</strong></td><td>${fmt(sumCa, 1)}</td><td>${badgeMinMax(sumCa, reqCa*0.90, reqCa*3.0)}</td></tr>
+    <tr><td class="left">Fosfor (P)</td><td>g/gün</td><td><strong>${fmt(reqP, 1)}</strong></td><td>${fmt(sumP, 1)}</td><td>${badgeMinMax(sumP, reqP*0.90, reqP*2.5)}</td></tr>
+  `;
+  document.getElementById(id + "_need_tbody").innerHTML = needRows;
+
+  document.getElementById(id + "_ctrl_tbody").innerHTML = `
+    <tr><td class="left">Ca / P Oranı</td><td><strong>${fmt(caPRatio, 2)}</strong></td><td>1.0 – 3.0</td><td>${badgeMinMax(caPRatio, 1.0, 3.0)}</td></tr>
+    <tr><td class="left">Kaba Yem Oranı (KM %)</td><td><strong>%${fmt(kabaPct, 1)}</strong></td><td>${kabaTarget[0]} – ${kabaTarget[1]} %</td><td>${badgeMinMax(kabaPct, kabaTarget[0], kabaTarget[1])}</td></tr>
+    <tr><td class="left">NDF (KM %)</td><td><strong>%${fmt(ndfPct, 1)}</strong></td><td>25 – 55 %</td><td>${badgeMinMax(ndfPct, 25, 55)}</td></tr>
+    <tr><td class="left">ADF (KM %)</td><td><strong>%${fmt(adfPct, 1)}</strong></td><td>15 – 40 %</td><td>${badgeMinMax(adfPct, 15, 40)}</td></tr>
+    <tr><td class="left">NFC (KM %, yaklaşık)</td><td><strong>%${fmt(nfcPct, 1)}</strong></td><td>20 – 45 %</td><td>${badgeMinMax(nfcPct, 20, 45)}</td></tr>
+    <tr><td class="left">RUP (% HP)</td><td><strong>%${fmt(rupPctHP, 1)}</strong></td><td>25 – 45 %</td><td>${badgeMinMax(rupPctHP, 25, 45)}</td></tr>
+  `;
+
+  document.getElementById(id + "_kpi_grid").innerHTML = `
+    <div class="kpi-card"><div class="k-label">Toplam Yaş Yem (As-Fed)</div><div class="k-val">${fmt(sumHK, 2)} kg/gün</div><div class="k-sub">KM Oranı: %${sumHK > 0 ? fmt((sumKM/sumHK)*100, 1) : "0.0"}</div></div>
+    <div class="kpi-card"><div class="k-label">Rasyon HP % (KM)</div><div class="k-val">%${fmt(hpPct, 2)}</div><div class="k-sub">RUP: ${fmt(sumRUP, 0)} g/gün</div></div>
+    <div class="kpi-card"><div class="k-label">Rasyon ME (KM)</div><div class="k-val">${sumKM > 0 ? fmt(sumME/sumKM, 2) : "0.00"}</div><div class="k-sub">Mcal/kg KM</div></div>
+    <div class="kpi-card"><div class="k-label">Saman (% CA)</div><div class="k-val">%${fmt(samanCA, 2)}</div><div class="k-sub">Saman KM: ${fmt(samanKM, 2)} kg</div></div>
+  `;
+
+  const dKM_x = reqKM - sumKM, dME_x = reqME - sumME, dNE_x = reqNE - sumNE, dNEg_x = reqNEg - sumNEgAvail, dHP_x = reqHP - sumHP, dCa_x = reqCa - sumCa, dP_x = reqP - sumP;
+  const needNEgCell = isGrow ? fmt(reqNEg, 2) : "-";
+  const diffNEgCell = isGrow ? `${fmt(dNEg_x, 2)} ${badgeForDiff(dNEg_x)}` : "-";
+  document.getElementById(id + "_feeds_tfoot").innerHTML = `
+    <tr class="total-row">
+      <td class="left" colspan="2">TOPLAM (Tüm Gruplar)</td>
+      <td>${fmt(sumHK, 2)}</td><td>-</td><td>${fmt(sumKM, 2)}</td>
+      <td>${fmt(sumME, 2)}</td><td>${useNE ? fmt(sumNE, 2) : "-"}</td><td>${isGrow ? fmt(sumNEgAvail, 2) : fmt(sumNEg, 2)}</td>
+      <td>${fmt(sumHP, 0)} g</td><td>${fmt(rupPctHP, 1)}%</td>
+      <td>${fmt(adfPct, 1)}%</td><td>${fmt(ndfPct, 1)}%</td><td>-</td>
+      <td>${fmt(sumCa, 1)} g</td><td>${fmt(sumP, 1)} g</td>
+    </tr>
+    <tr class="need-row">
+      <td class="left" colspan="2">İHTİYAÇ</td>
+      <td>-</td><td>-</td><td>${fmt(reqKM, 2)}</td>
+      <td>${fmt(reqME, 2)}</td><td>${useNE ? fmt(reqNE, 2) : "-"}</td><td>${needNEgCell}</td>
+      <td>${fmt(reqHP, 0)} g</td><td>25–45%</td>
+      <td>15–40%</td><td>25–55%</td><td>-</td>
+      <td>${fmt(reqCa, 1)} g</td><td>${fmt(reqP, 1)} g</td>
+    </tr>
+    <tr class="diff-row">
+      <td class="left" colspan="2">FARK (İhtiyaç − Toplam)</td>
+      <td>-</td><td>-</td><td>${fmt(dKM_x, 2)} ${badgeForDiff(dKM_x)}</td>
+      <td>${fmt(dME_x, 2)} ${badgeForDiff(dME_x)}</td><td>${useNE ? `${fmt(dNE_x, 2)} ${(isGrow && dNE_x <= 0) ? '<span class="badge badge-ok">Karşılandı</span>' : badgeForDiff(dNE_x)}` : "-"}</td><td>${diffNEgCell}</td>
+      <td>${fmt(dHP_x, 0)} g ${badgeForDiff(dHP_x/1000)}</td><td>-</td>
+      <td>-</td><td>-</td><td>-</td>
+      <td>${fmt(dCa_x, 1)} g ${badgeForDiff(dCa_x/10)}</td><td>${fmt(dP_x, 1)} g ${badgeForDiff(dP_x/10)}</td>
+    </tr>
+  `;
+}
+
+function x_populateSolverSelects(id) {
+  const feeds = EXTRA_MODS[id].feeds;
+  const kabaList = feeds.map((f, i) => ({...f, i})).filter(f => f.group === "kaba");
+  const kesifList = feeds.map((f, i) => ({...f, i})).filter(f => f.group === "kesif" || f.group === "karma");
+  document.getElementById(`${id}_silaj_feed`).innerHTML = kabaList.map(f => `<option value="${f.i}" ${f.name.includes("Mısır Silajı, Hamur") ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById(`${id}_kuru_feed`).innerHTML = kabaList.map(f => `<option value="${f.i}" ${f.name.includes("Yonca Kuru Otu, Tam") ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById(`${id}_enerji_feed`).innerHTML = kesifList.map(f => `<option value="${f.i}" ${f.name === "Arpa" ? "selected" : ""}>${f.name}</option>`).join("");
+  document.getElementById(`${id}_prot_feed`).innerHTML = kesifList.map(f => `<option value="${f.i}" ${f.name.includes("SFK") || f.name.includes("KURU DÖNEM") ? "selected" : ""}>${f.name}</option>`).join("");
+}
+
+function x_autoBalance(id) {
+  const cfg = EXTRA_MODS[id];
+  const gVal = k => { const el = document.getElementById(`${id}_${k}`); return el ? (parseFloat(el.value) || 0) : 0; };
+  const ca = gVal("ca");
+  let reqKM = 0, reqHP = 0, reqCa = 0, reqP = 0;
+
+  if (id === "m3") {
+    const cak = gVal("cak") / 1000;
+    reqKM = 0.0221 * ca;
+    reqHP = (3.8 * Math.pow(ca, 0.75) + cak * 445);
+    reqCa = 0.031 * ca + cak * 18.6;
+    reqP = 0.021 * ca + cak * 9.6;
+  } else if (id === "m4") {
+    const cak = gVal("cak") / 1000;
+    reqKM = 0.0236 * ca;
+    reqHP = 3.5 * Math.pow(ca, 0.75) + cak * 950;
+    reqCa = 0.035 * ca + cak * 17.8;
+    reqP = 0.024 * ca + cak * 12.7;
+  } else if (id === "m5") {
+    reqKM = 0.02 * ca;
+    reqHP = 9.95 * Math.pow(ca, 0.75);
+    reqCa = 0.0657 * ca;
+    reqP = 0.0401 * ca;
+  } else if (id === "m6") {
+    const sv = gVal("sv");
+    reqKM = Math.max(0.8, 0.03 * ca + 0.5 * sv);
+    reqHP = (2.98 * Math.pow(ca, 0.75)) + (sv * 72.5);
+    reqCa = (0.0655 * ca) + (sv * 3.11);
+    reqP = (0.0566 * ca) + (sv * 1.54);
+  }
+
+  const kabaPct = Math.min(85, Math.max(15, parseFloat(document.getElementById(`${id}_kaba_pct`).value) || 55)) / 100;
+  const iSilaj = parseInt(document.getElementById(`${id}_silaj_feed`).value, 10);
+  const iKuru = parseInt(document.getElementById(`${id}_kuru_feed`).value, 10);
+  const iEnerji = parseInt(document.getElementById(`${id}_enerji_feed`).value, 10);
+  const iProt = parseInt(document.getElementById(`${id}_prot_feed`).value, 10);
+  const iDCP = cfg.feeds.findIndex(x => x.name.includes("Dikalsiyum"));
+  const iKirec = cfg.feeds.findIndex(x => x.name.includes("Kireç Taşı"));
+
+  const logs = [];
+  cfg.feeds.forEach(f => f.qty = 0);
+  const fS = cfg.feeds[iSilaj], fK = cfg.feeds[iKuru], fE = cfg.feeds[iEnerji], fP = cfg.feeds[iProt];
+
+  const targetKabaKM = reqKM * kabaPct;
+  fS.qty = Number(((targetKabaKM * 0.55) / (fS.km / 100)).toFixed(2));
+  fK.qty = Number(((targetKabaKM * 0.45) / (fK.km / 100)).toFixed(2));
+  logs.push(`<strong>1. KM Sabitleme (Kaba Yem):</strong> Hedef KM (${fmt(reqKM, 2)} kg) × %${Math.round(kabaPct*100)} = ${fmt(targetKabaKM, 2)} kg kaba KM → ${fS.name}: <strong>${fS.qty} kg HK</strong>, ${fK.name}: <strong>${fK.qty} kg HK</strong>.`);
+
+  const curKM = fS.qty * (fS.km/100) + fK.qty * (fK.km/100);
+  const remKM = Math.max(0.2, reqKM - curKM);
+  const curHP = (fS.qty * (fS.km/100) * fS.hp * 10) + (fK.qty * (fK.km/100) * fK.hp * 10);
+  const remHP = Math.max(10, reqHP - curHP);
+
+  const a1 = fE.km / 100, b1 = fP.km / 100;
+  const a2 = a1 * fE.hp * 10, b2 = b1 * fP.hp * 10;
+  const det = a1 * b2 - a2 * b1;
+  let qE = 0, qP = 0;
+  if (Math.abs(det) > 0.01) {
+    qE = (remKM * b2 - remHP * b1) / det;
+    qP = (a1 * remHP - a2 * remKM) / det;
+    if (qE < 0) { qE = 0; qP = remKM / b1; }
+    if (qP < 0) { qP = 0; qE = remKM / a1; }
+  } else { qE = remKM / (a1 || 0.88); }
+  fE.qty = Number(qE.toFixed(2));
+  fP.qty = Number(qP.toFixed(2));
+  logs.push(`<strong>2. Kesif Yem (KM & HP) Dengeleme:</strong> Kalan ${fmt(remKM, 2)} kg KM ve ${fmt(remHP, 0)} g HP için → ${fE.name}: <strong>${fE.qty} kg HK</strong>, ${fP.name}: <strong>${fP.qty} kg HK</strong>.`);
+
+  let sumP = 0, sumCa = 0;
+  [fS, fK, fE, fP].forEach(f => { sumP += f.qty * (f.km/100) * f.p * 10; sumCa += f.qty * (f.km/100) * f.ca * 10; });
+  if (iDCP >= 0 && sumP < reqP) {
+    const needP = reqP - sumP;
+    cfg.feeds[iDCP].qty = Number((needP / (cfg.feeds[iDCP].km/100 * cfg.feeds[iDCP].p * 10)).toFixed(3));
+    sumCa += cfg.feeds[iDCP].qty * (cfg.feeds[iDCP].km/100) * cfg.feeds[iDCP].ca * 10;
+    logs.push(`<strong>3a. Fosfor (P) Dengeleme:</strong> Dikalsiyum Fosfat: <strong>${cfg.feeds[iDCP].qty} kg HK</strong>.`);
+  }
+  if (iKirec >= 0 && sumCa < reqCa) {
+    const needCa = reqCa - sumCa;
+    cfg.feeds[iKirec].qty = Number((needCa / (cfg.feeds[iKirec].km/100 * cfg.feeds[iKirec].ca * 10)).toFixed(3));
+    logs.push(`<strong>3b. Kalsiyum (Ca) Dengeleme:</strong> Kireç Taşı: <strong>${cfg.feeds[iKirec].qty} kg HK</strong>.`);
+  }
+
+  x_setFilter(id, "all", document.querySelector(`.${id}-fbtn`));
+  cfg.feeds.forEach((f, i) => { const el = document.getElementById(`${id}_qty_${i}`); if (el) el.value = f.qty > 0 ? f.qty : ""; });
+  x_calc(id);
+  const logEl = document.getElementById(`${id}_solver_log`);
+  logEl.innerHTML = `<strong>${id.toUpperCase()} Deneme-Yanılma Çözüm Adımları:</strong><ol>${logs.map(l => `<li>${l}</li>`).join("")}</ol>`;
+  logEl.classList.add("show");
+}
+
+
+["m3", "m4", "m5", "m6"].forEach(id => x_initModule(id));
+
+
+// ===== M7 - Kuzu Besi / Koyun (NRC 2007) =====
+const M7_YEMLER = [
+  { id:'yonca_kuru', grup:'kaba', ad:'Yonca Kuru Otu', km:88, me:2.20, hp:17.5, ca:1.35, p:0.24, miktar:0 },
+  { id:'saman', grup:'kaba', ad:'Buğday Samanı', km:90, me:1.45, hp:3.5, ca:0.18, p:0.06, miktar:0 },
+  { id:'misir_silaj', grup:'kaba', ad:'Mısır Silajı', km:32, me:2.55, hp:8.0, ca:0.25, p:0.22, miktar:0 },
+  { id:'arpa', grup:'kesif', ad:'Arpa (Ezme)', km:89, me:3.05, hp:11.5, ca:0.05, p:0.35, miktar:0 },
+  { id:'misir', grup:'kesif', ad:'Mısır (Kırma)', km:88, me:3.25, hp:8.8, ca:0.03, p:0.28, miktar:0 },
+  { id:'sfk', grup:'kesif', ad:'Soya Küspesi (%44)', km:89, me:3.10, hp:48.0, ca:0.30, p:0.65, miktar:0 },
+  { id:'atk', grup:'kesif', ad:'Ayçiçeği Küspesi (%36)', km:90, me:2.45, hp:36.0, ca:0.40, p:1.05, miktar:0 },
+  { id:'mermer', grup:'mineral', ad:'Mermer Taşı (CaCO3)', km:99, me:0, hp:0, ca:38.0, p:0.0, miktar:0 },
+  { id:'dcp', grup:'mineral', ad:'DCP (Dikalsiyum Fosfat)', km:97, me:0, hp:0, ca:23.0, p:18.0, miktar:0 },
+  { id:'tuz', grup:'mineral', ad:'Tuz (NaCl)', km:99, me:0, hp:0, ca:0, p:0, miktar:0 }
+];
+
+let m7AktifFiltre = 'hepsi';
+
+function m7TabloCiz() {
+  const tbody = document.getElementById('m7-yem-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  M7_YEMLER.filter(y => m7AktifFiltre === 'hepsi' || y.grup === m7AktifFiltre)
+    .forEach(y => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${y.grup.toUpperCase()}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${y.ad}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${y.km}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${y.me.toFixed(2)}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${y.hp.toFixed(1)}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${y.ca.toFixed(2)}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${y.p.toFixed(2)}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;"><input type="number" min="0" step="0.01" value="${y.miktar > 0 ? y.miktar.toFixed(3) : ''}" placeholder="0.000"
+          style="width:85px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:5px;" oninput="m7MiktarDegis('${y.id}', this.value)"></td>
+      `;
+      tbody.appendChild(tr);
+    });
+}
+
+function m7Filtrele(grup) {
+  m7AktifFiltre = grup;
+  m7TabloCiz();
+}
+
+function m7MiktarDegis(id, val) {
+  const y = M7_YEMLER.find(x => x.id === id);
+  if (y) y.miktar = Math.max(0, parseFloat(val) || 0);
+  m7Hesapla();
+}
+
+function m7Ihtiyaclar() {
+  const tip = document.getElementById('m7-tip').value;
+  const ca = parseFloat(document.getElementById('m7-ca').value) || 30;
+  const cak = parseFloat(document.getElementById('m7-cak').value) || 0;
+  const sv = parseFloat(document.getElementById('m7-sv').value) || 0;
+  const sy = parseFloat(document.getElementById('m7-sy').value) || 6;
+  const akt = parseFloat(document.getElementById('m7-akt').value) || 1;
+
+  const metCA = Math.pow(ca, 0.75);
+  let kmt = ca * (tip === 'kuzu_besi' ? 0.038 : tip === 'koyun_lakt' ? 0.040 : tip === 'koyun_gebe' ? 0.028 : 0.022);
+  let me = 0.125 * metCA * akt;
+  let hp = 3.2 * metCA;
+  let caIht = ca * 0.06 + (sv * 1.8) + (cak * 0.012);
+  let pIht = ca * 0.035 + (sv * 1.1) + (cak * 0.007);
+
+  if (tip === 'kuzu_besi') {
+    me += (cak / 1000) * 4.6;
+    hp += (cak / 1000) * 280;
+  } else if (tip === 'koyun_gebe') {
+    me += 1.15;
+    hp += 55;
+    caIht += 2.5;
+    pIht += 1.5;
+  } else if (tip === 'koyun_lakt') {
+    me += sv * (0.38 + 0.085 * sy);
+    hp += sv * 85;
+  }
+  return { kmt, me, hp, ca: caIht, p: pIht };
+}
+
+function m7Hesapla() {
+  const iht = m7Ihtiyaclar();
+  let tKM = 0, tME = 0, tHP = 0, tCa = 0, tP = 0;
+
+  M7_YEMLER.forEach(y => {
+    const km = y.miktar * (y.km / 100);
+    tKM += km;
+    tME += km * y.me;
+    tHP += km * (y.hp / 100) * 1000;
+    tCa += km * (y.ca / 100) * 1000;
+    tP += km * (y.p / 100) * 1000;
+  });
+
+  const cap = tP > 0 ? (tCa / tP) : 0;
+
+  document.getElementById('m7-kpi-kmt').textContent = `${tKM.toFixed(2)} / ${iht.kmt.toFixed(2)} kg`;
+  document.getElementById('m7-fark-kmt').textContent = `Fark: ${(tKM - iht.kmt).toFixed(2)} kg`;
+
+  document.getElementById('m7-kpi-me').textContent = `${tME.toFixed(2)} / ${iht.me.toFixed(2)}`;
+  document.getElementById('m7-fark-me').textContent = `Fark: ${(tME - iht.me).toFixed(2)} Mcal`;
+
+  document.getElementById('m7-kpi-hp').textContent = `${tHP.toFixed(0)} / ${iht.hp.toFixed(0)} g`;
+  document.getElementById('m7-fark-hp').textContent = `Fark: ${(tHP - iht.hp).toFixed(0)} g`;
+
+  document.getElementById('m7-kpi-ca').textContent = `${tCa.toFixed(1)} / ${iht.ca.toFixed(1)} g`;
+  document.getElementById('m7-fark-ca').textContent = `Fark: ${(tCa - iht.ca).toFixed(1)} g`;
+
+  document.getElementById('m7-kpi-p').textContent = `${tP.toFixed(1)} / ${iht.p.toFixed(1)} g`;
+  document.getElementById('m7-fark-p').textContent = `Fark: ${(tP - iht.p).toFixed(1)} g`;
+
+  document.getElementById('m7-kpi-cap').textContent = cap.toFixed(2);
+  const capEl = document.getElementById('m7-cap-durum');
+  if (cap >= 1.5 && cap <= 2.5) {
+    capEl.textContent = 'Güvenli (1.5–2.5)';
+    capEl.style.color = '#15803d';
+  } else if (cap > 0 && cap < 1.5) {
+    capEl.textContent = 'UYARI: Taş riski (<1.5)!';
+    capEl.style.color = '#dc2626';
+  } else {
+    capEl.textContent = cap > 2.5 ? 'Yüksek (>2.5)' : '-';
+    capEl.style.color = '#b45309';
+  }
+}
+
+function m7Sifirla() {
+  M7_YEMLER.forEach(y => y.miktar = 0);
+  m7TabloCiz();
+  m7Hesapla();
+  document.getElementById('m7-log').textContent = 'Tüm miktarlar sıfırlandı.';
+}
+
+function m7OtomatikDengele() {
+  m7Sifirla();
+  const iht = m7Ihtiyaclar();
+  const kabaOran = (parseFloat(document.getElementById('m7-kaba-hedef').value) || 25) / 100;
+  const log = [];
+
+  const yonca = M7_YEMLER.find(y => y.id === 'yonca_kuru');
+  const arpa = M7_YEMLER.find(y => y.id === 'arpa');
+  const sfk = M7_YEMLER.find(y => y.id === 'sfk');
+  const mermer = M7_YEMLER.find(y => y.id === 'mermer');
+  const tuz = M7_YEMLER.find(y => y.id === 'tuz');
+
+  const hedefKabaKM = iht.kmt * kabaOran;
+  yonca.miktar = hedefKabaKM / (yonca.km / 100);
+  log.push(`1. Kaba yem (%${(kabaOran*100).toFixed(0)}): ${yonca.miktar.toFixed(2)} kg HK Yonca Kuru Otu`);
+
+  const kalanKM = Math.max(0, iht.kmt - hedefKabaKM);
+  arpa.miktar = kalanKM / (arpa.km / 100);
+
+  let mevcutHP = (hedefKabaKM * yonca.hp + kalanKM * arpa.hp) * 10;
+  if (mevcutHP < iht.hp) {
+    const eksikHP = iht.hp - mevcutHP;
+    const gerekenSfkKM = Math.min(kalanKM * 0.45, eksikHP / ((sfk.hp - arpa.hp) * 10));
+    sfk.miktar = Math.max(0, gerekenSfkKM / (sfk.km / 100));
+    arpa.miktar = Math.max(0, (kalanKM - gerekenSfkKM) / (arpa.km / 100));
+    log.push(`2. HP dengeleme: ${sfk.miktar.toFixed(2)} kg HK Soya Küspesi, ${arpa.miktar.toFixed(2)} kg HK Arpa`);
+  } else {
+    log.push(`2. Kesif yem: ${arpa.miktar.toFixed(2)} kg HK Arpa`);
+  }
+
+  let tCa = 0, tP = 0;
+  M7_YEMLER.forEach(y => {
+    const km = y.miktar * (y.km / 100);
+    tCa += km * (y.ca / 100) * 1000;
+    tP += km * (y.p / 100) * 1000;
+  });
+  const hedefCa = Math.max(iht.ca, tP * 1.8);
+  if (tCa < hedefCa) {
+    const ekCa = hedefCa - tCa;
+    mermer.miktar = (ekCa / (mermer.ca * 10)) / (mermer.km / 100);
+    log.push(`3. Mineral (Ca:P ≥ 1.8): ${mermer.miktar.toFixed(3)} kg HK Mermer Taşı`);
+  }
+
+  tuz.miktar = (iht.kmt * 0.005) / (tuz.km / 100);
+  log.push(`4. Tuz (%0.5 KM): ${tuz.miktar.toFixed(3)} kg HK`);
+
+  m7TabloCiz();
+  m7Hesapla();
+  document.getElementById('m7-log').textContent = log.join('\n');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  m7TabloCiz();
+  m7Hesapla();
+});
+
+</script>
+</body>
+</html>
